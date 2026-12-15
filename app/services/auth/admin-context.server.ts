@@ -77,11 +77,29 @@ async function ensureShopStaff(
   return { shop, staff };
 }
 
+function isUniqueConflict(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: string }).code === "P2002"
+  );
+}
+
+// Shopify loads several embedded requests at once on first install, so two of
+// them can race to create the same shop or staff row.
+async function loadShopStaff(session: AdminSession) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await prisma.$transaction((tx) => ensureShopStaff(tx, session));
+    } catch (error) {
+      if (!isUniqueConflict(error) || attempt >= 3) throw error;
+    }
+  }
+}
+
 export async function requireAdmin(request: Request) {
   const { admin, session } = await authenticate.admin(request);
-  const context = await prisma.$transaction((tx) =>
-    ensureShopStaff(tx, session as AdminSession),
-  );
+  const context = await loadShopStaff(session as AdminSession);
 
   if (!canManageSurveys(context.staff.role)) {
     throw new Response(
