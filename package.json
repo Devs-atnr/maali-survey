@@ -25,6 +25,8 @@
     "node": ">=22.12"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/s3-request-presigner": "^3.1190.0",
     "@prisma/client": "^6.19.0",
     "@react-router/dev": "7.18.2",
     "@react-router/express": "^7.18.2",
@@ -36,6 +38,7 @@
     "@shopify/shopify-app-session-storage-prisma": "^11.0.0",
     "express": "^4.22.3",
     "isbot": "^5.1.31",
+    "nodemailer": "^10.6.7",
     "prisma": "^6.19.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -47,6 +50,7 @@
     "@shopify/polaris-types": "1.0.1",
     "@types/eslint": "^9.6.1",
     "@types/node": "^25.5.2",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18.3.25",
     "@types/react-dom": "^18.3.7",
     "@typescript-eslint/eslint-plugin": "^6.21.0",

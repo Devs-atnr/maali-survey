@@ -13,6 +13,7 @@ export function SurveyFilters({
   customers: Option[];
   technicians: Option[];
   values: {
+    q: string;
     from: string;
     to: string;
     customer: string;
@@ -28,6 +29,15 @@ export function SurveyFilters({
       action={action}
       key={JSON.stringify(values)}
     >
+      <label>
+        Search
+        <input
+          type="search"
+          name="q"
+          defaultValue={values.q}
+          placeholder="Reference, customer, location"
+        />
+      </label>
       <label>
         From
         <input type="date" name="from" defaultValue={values.from} />

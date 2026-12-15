@@ -55,7 +55,11 @@ model AppSetting {
   logoStorageKey         String?
   defaultTemplateId      String?
   whatsappTemplateName   String  @default("maali_visit_report")
+  whatsappTemplateLanguage String @default("en")
   customerPortalEnabled  Boolean @default(true)
+  pdfPaperSize           String  @default("A4")
+  technicianCanUploadPhotos Boolean @default(true)
+  technicianCanEditObservations Boolean @default(true)
 }
 
 model Customer {
@@ -120,9 +124,22 @@ model StaffUser {
   assignments      SurveyAssignment[]
   completedItems   SurveyChecklistItem[] @relation("ChecklistCompletedBy")
   auditLogs        AuditLog[]
+  loginTokens      StaffLoginToken[]
 
   @@unique([shopId, email])
   @@index([shopId, role])
+}
+
+model StaffLoginToken {
+  id          String    @id @default(cuid())
+  staffUserId String
+  staffUser   StaffUser @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([staffUserId])
 }
 
 enum SurveyStatus {
@@ -152,7 +169,10 @@ model Survey {
   totalPlants          Int          @default(0)
   replacementRequired  Boolean      @default(false)
   additionalNotes      String?
+  adminComment         String?
+  reviewNote           String?
   currentVersion       Int          @default(0)
+  submittedAt          DateTime?
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
 
@@ -205,7 +225,7 @@ model ChecklistTemplateItem {
   position   Int
   active     Boolean           @default(true)
 
-  @@unique([templateId, position])
+  @@index([templateId, position])
 }
 
 enum ChecklistItemStatus {
@@ -227,8 +247,7 @@ model SurveyChecklistItem {
   completedBy      StaffUser?           @relation("ChecklistCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
   completedAt      DateTime?
 
-  @@unique([surveyId, position])
-  @@index([surveyId])
+  @@index([surveyId, position])
 }
 
 enum ObservationSeverity {
@@ -269,6 +288,8 @@ model SurveyPhoto {
   storageKey   String
   caption      String?
   contentType  String
+  sizeBytes    Int           @default(0)
+  uploadedById String?
   uploadedAt   DateTime      @default(now())
 
   @@index([surveyId, category])

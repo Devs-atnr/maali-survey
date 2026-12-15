@@ -57,9 +57,10 @@ describe("survey domain", () => {
 
   it("reads list filters and ignores an unknown status", () => {
     const params = new URLSearchParams(
-      "status=DRAFT&customer=cust_1&technician=tech_1&order=%231001&from=2026-12-01&to=2026-12-31",
+      "q=+PECHS+&status=DRAFT&customer=cust_1&technician=tech_1&order=%231001&from=2026-12-01&to=2026-12-31",
     );
     assert.deepEqual(filtersFromSearch(params), {
+      search: "PECHS",
       status: "DRAFT",
       customerId: "cust_1",
       technicianId: "tech_1",

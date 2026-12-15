@@ -25,7 +25,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     reportFooter: settings.reportFooter,
     brandColor: settings.brandColor,
     whatsappTemplateName: settings.whatsappTemplateName,
+    whatsappTemplateLanguage: settings.whatsappTemplateLanguage,
     customerPortalEnabled: settings.customerPortalEnabled,
+    pdfPaperSize: settings.pdfPaperSize,
+    technicianCanUploadPhotos: settings.technicianCanUploadPhotos,
+    technicianCanEditObservations: settings.technicianCanEditObservations,
     integrations: integrationStatus(),
   };
 };
@@ -39,7 +43,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     reportFooter: String(form.get("reportFooter") || ""),
     brandColor: String(form.get("brandColor") || ""),
     whatsappTemplateName: String(form.get("whatsappTemplateName") || ""),
+    whatsappTemplateLanguage: String(form.get("whatsappTemplateLanguage") || ""),
     customerPortalEnabled: form.get("customerPortalEnabled") === "yes",
+    pdfPaperSize: String(form.get("pdfPaperSize") || ""),
+    technicianCanUploadPhotos: form.get("technicianCanUploadPhotos") === "yes",
+    technicianCanEditObservations: form.get("technicianCanEditObservations") === "yes",
   };
   const validation = validateSettings(input);
   if (validation) return { error: validation };
@@ -52,6 +60,15 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   return { error: null, saved: true };
 };
 
+function YesNo({ name, value, yes, no }: { name: string; value: boolean; yes: string; no: string }) {
+  return (
+    <select name={name} defaultValue={value ? "yes" : "no"}>
+      <option value="yes">{yes}</option>
+      <option value="no">{no}</option>
+    </select>
+  );
+}
+
 export default function SettingsPage() {
   const settings = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
@@ -60,53 +77,68 @@ export default function SettingsPage() {
     <s-page heading="Settings">
       <s-section>
         <p className="maali-lead">
-          These values are stored for this shop. WhatsApp, PDF, and file storage
-          stay disconnected until their credentials are configured and those
-          features are built.
+          These values are stored for this shop. Integrations listed at the bottom
+          stay disconnected until their credentials are configured on the server.
         </p>
         {result && "error" in result && result.error ? (
           <p className="maali-error">{result.error}</p>
         ) : null}
         {result && "saved" in result && result.saved ? (
-          <p className="maali-note">Settings saved.</p>
+          <p className="maali-success">Settings saved.</p>
         ) : null}
         <Form className="maali-form" method="post">
+          <h2>Company and report</h2>
           <label>
             Company name
             <input name="companyName" defaultValue={settings.companyName} required />
           </label>
           <label>
             Company address
-            <textarea
-              name="companyAddress"
-              rows={3}
-              defaultValue={settings.companyAddress}
-            />
+            <textarea name="companyAddress" rows={3} defaultValue={settings.companyAddress} />
           </label>
           <label>
             Report footer
             <input name="reportFooter" defaultValue={settings.reportFooter} />
           </label>
+          <div className="maali-split">
+            <label>
+              Brand color
+              <input name="brandColor" defaultValue={settings.brandColor} />
+            </label>
+            <label>
+              PDF paper size
+              <select name="pdfPaperSize" defaultValue={settings.pdfPaperSize}>
+                <option value="A4">A4</option>
+                <option value="Letter">Letter</option>
+              </select>
+            </label>
+          </div>
+          <h2>WhatsApp</h2>
+          <div className="maali-split">
+            <label>
+              Approved message template name
+              <input name="whatsappTemplateName" defaultValue={settings.whatsappTemplateName} />
+            </label>
+            <label>
+              Template language code
+              <input name="whatsappTemplateLanguage" defaultValue={settings.whatsappTemplateLanguage} />
+            </label>
+          </div>
+          <h2>Technician permissions</h2>
+          <div className="maali-split">
+            <label>
+              Upload photographs
+              <YesNo name="technicianCanUploadPhotos" value={settings.technicianCanUploadPhotos} yes="Allowed" no="Admins only" />
+            </label>
+            <label>
+              Add and edit plant observations
+              <YesNo name="technicianCanEditObservations" value={settings.technicianCanEditObservations} yes="Allowed" no="Admins only" />
+            </label>
+          </div>
+          <h2>Customer portal</h2>
           <label>
-            Brand color
-            <input name="brandColor" defaultValue={settings.brandColor} />
-          </label>
-          <label>
-            WhatsApp message template name
-            <input
-              name="whatsappTemplateName"
-              defaultValue={settings.whatsappTemplateName}
-            />
-          </label>
-          <label>
-            Customer portal
-            <select
-              name="customerPortalEnabled"
-              defaultValue={settings.customerPortalEnabled ? "yes" : "no"}
-            >
-              <option value="yes">Enabled when the extension is installed</option>
-              <option value="no">Disabled</option>
-            </select>
+            My Service Reports in customer accounts
+            <YesNo name="customerPortalEnabled" value={settings.customerPortalEnabled} yes="Enabled" no="Disabled" />
           </label>
           <button className="maali-button" type="submit">
             Save settings

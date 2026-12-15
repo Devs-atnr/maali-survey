@@ -46,6 +46,7 @@ export function statusLabel(status: string) {
 }
 
 export type SurveyListFilters = {
+  search?: string;
   status?: SurveyStatusName;
   customerId?: string;
   technicianId?: string;
@@ -56,6 +57,7 @@ export type SurveyListFilters = {
 
 export function filterValues(params: URLSearchParams) {
   return {
+    q: params.get("q") || "",
     from: params.get("from") || "",
     to: params.get("to") || "",
     customer: params.get("customer") || "",
@@ -70,6 +72,7 @@ export function filtersFromSearch(params: URLSearchParams): SurveyListFilters {
   const from = params.get("from") || "";
   const to = params.get("to") || "";
   return {
+    search: params.get("q")?.trim() || undefined,
     status: isSurveyStatus(status) ? status : undefined,
     customerId: params.get("customer") || undefined,
     technicianId: params.get("technician") || undefined,
@@ -105,6 +108,7 @@ export type SurveyDraftInput = {
   totalPlants: number;
   replacementRequired: boolean;
   additionalNotes?: string | null;
+  templateId?: string | null;
 };
 
 export function validateSurveyDraft(input: SurveyDraftInput) {

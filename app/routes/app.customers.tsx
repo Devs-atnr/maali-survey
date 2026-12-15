@@ -1,6 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { Form, useActionData, useLoaderData, useNavigation } from "react-router";
+import { Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import prisma from "../db.server";
+import { recordAudit } from "../services/audit.server";
 import { requireAdmin } from "../services/auth/admin-context.server";
 import {
   syncErrorMessage,
@@ -34,14 +35,29 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     where: { shopId: shop.id, shopifyCustomerId: { not: null } },
   });
   const autoSync = linked === 0 ? await runSync(context) : null;
+  const q = (new URL(request.url).searchParams.get("q") || "").trim();
 
   const customers = await prisma.customer.findMany({
-    where: { shopId: shop.id },
+    where: {
+      shopId: shop.id,
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" } },
+              { email: { contains: q, mode: "insensitive" } },
+              { phone: { contains: q } },
+              { shopifyCustomerId: { endsWith: `/${q}` } },
+            ],
+          }
+        : {}),
+    },
     include: { _count: { select: { surveys: true, orders: true } } },
     orderBy: { name: "asc" },
+    take: 500,
   });
 
   return {
+    q,
     autoSync,
     customers: customers.map((customer) => ({
       id: customer.id,
@@ -56,14 +72,43 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   };
 };
 
-export const action = async ({ request }: ActionFunctionArgs) => {
+export const action = async ({ request }: ActionFunctionArgs): Promise<SyncResult & { message?: string }> => {
   const context = await requireAdmin(request);
+  const form = await request.formData();
+  if (form.get("intent") === "consent") {
+    const customer = await prisma.customer.findFirst({
+      where: { id: String(form.get("customerId") || ""), shopId: context.shop.id },
+    });
+    if (!customer) return { error: "Customer not found." };
+    const consent = form.get("consent") === "yes";
+    await prisma.customer.update({
+      where: { id: customer.id },
+      data: {
+        whatsappConsent: consent,
+        whatsappConsentAt: consent ? new Date() : null,
+        whatsappConsentSource: consent ? `admin:${context.staff.email}` : null,
+      },
+    });
+    await recordAudit({
+      shopId: context.shop.id,
+      actorId: context.staff.id,
+      action: consent ? "customer.whatsapp_consent_granted" : "customer.whatsapp_consent_revoked",
+      entityType: "Customer",
+      entityId: customer.id,
+    });
+    return {
+      message: consent
+        ? `Recorded WhatsApp consent for ${customer.name}.`
+        : `Removed WhatsApp consent for ${customer.name}.`,
+    };
+  }
   return runSync(context);
 };
 
-function SyncMessage({ result }: { result: SyncResult | null | undefined }) {
+function SyncMessage({ result }: { result: (SyncResult & { message?: string }) | null | undefined }) {
   if (!result) return null;
   if (result.error) return <p className="maali-error">{result.error}</p>;
+  if (result.message) return <p className="maali-success">{result.message}</p>;
   return (
     <p className="maali-note">
       Synced {result.synced} customers from Shopify.
@@ -75,10 +120,13 @@ function SyncMessage({ result }: { result: SyncResult | null | undefined }) {
 }
 
 export default function CustomersPage() {
-  const { customers, autoSync } = useLoaderData<typeof loader>();
+  const { customers, autoSync, q } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const navigation = useNavigation();
-  const syncing = navigation.state !== "idle" && navigation.formMethod === "POST";
+  const syncing =
+    navigation.state !== "idle" &&
+    navigation.formMethod === "POST" &&
+    navigation.formData?.get("intent") === "sync";
 
   return (
     <s-page heading="Customers">
@@ -88,13 +136,26 @@ export default function CustomersPage() {
           survey. WhatsApp consent stays off until a customer opts in.
         </p>
         <Form method="post" className="maali-actions">
+          <input type="hidden" name="intent" value="sync" />
           <button className="maali-button" type="submit" disabled={syncing}>
             {syncing ? "Syncing…" : "Sync from Shopify"}
           </button>
         </Form>
         <SyncMessage result={result ?? autoSync} />
+        <Form method="get" className="maali-filters" key={q}>
+          <label>
+            Search customers
+            <input type="search" name="q" defaultValue={q} placeholder="Name, email, phone or Shopify ID" />
+          </label>
+          <button className="maali-button" type="submit">
+            Search
+          </button>
+          <Link className="maali-button-secondary" to="/app/customers">
+            Clear
+          </Link>
+        </Form>
         {customers.length === 0 ? (
-          <p className="maali-note">No customers yet.</p>
+          <p className="maali-note">{q ? "No customers match that search." : "No customers yet."}</p>
         ) : (
           <div className="maali-table-wrap">
             <table className="maali-table">
@@ -122,7 +183,17 @@ export default function CustomersPage() {
                     </td>
                     <td>{customer.orders}</td>
                     <td>{customer.surveys}</td>
-                    <td>{customer.whatsappConsent ? "Yes" : "No"}</td>
+                    <td>
+                      <Form method="post" className="maali-actions">
+                        <input type="hidden" name="intent" value="consent" />
+                        <input type="hidden" name="customerId" value={customer.id} />
+                        <input type="hidden" name="consent" value={customer.whatsappConsent ? "no" : "yes"} />
+                        <span>{customer.whatsappConsent ? "Yes" : "No"}</span>
+                        <button type="submit" className="maali-button-secondary">
+                          {customer.whatsappConsent ? "Remove" : "Record consent"}
+                        </button>
+                      </Form>
+                    </td>
                   </tr>
                 ))}
               </tbody>

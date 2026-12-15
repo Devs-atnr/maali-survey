@@ -15,5 +15,8 @@ COPY . .
 RUN npx prisma generate && npm run build
 
 ENV NODE_ENV=production
+# Mount a persistent volume here, otherwise uploads are lost on redeploy.
+ENV STORAGE_DIR=/data/uploads
+RUN mkdir -p /data/uploads
 
 CMD ["npm", "run", "docker-start"]

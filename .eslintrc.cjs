@@ -50,6 +50,7 @@ module.exports = {
       },
       rules: {
         "react/no-unknown-property": ["error", { ignore: ["variant"] }],
+        "jsx-a11y/label-has-associated-control": ["error", { controlComponents: ["YesNo"] }],
       },
     },
 
@@ -80,6 +81,7 @@ module.exports = {
     {
       files: [
         ".eslintrc.cjs",
+        "server.js",
         "vite.config.{js,ts}",
         ".graphqlrc.{js,ts}",
         "shopify.server.{js,ts}",

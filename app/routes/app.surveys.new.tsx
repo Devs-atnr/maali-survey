@@ -16,7 +16,15 @@ export { headers } from "../shopify-boundary";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { shop } = await requireAdmin(request);
-  return listFilterOptions(shop.id);
+  const [options, templates] = await Promise.all([
+    listFilterOptions(shop.id),
+    prisma.checklistTemplate.findMany({
+      where: { shopId: shop.id },
+      orderBy: [{ isDefault: "desc" }, { name: "asc" }],
+      select: { id: true, name: true, isDefault: true },
+    }),
+  ]);
+  return { ...options, templates };
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -68,6 +76,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     totalPlants: Number(form.get("totalPlants") || 0),
     replacementRequired: form.get("replacementRequired") === "yes",
     additionalNotes: String(form.get("additionalNotes") || "") || null,
+    templateId: String(form.get("templateId") || "") || null,
   };
 
   const validation = validateSurveyDraft(draft);
@@ -90,7 +99,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export default function NewSurveyPage() {
-  const { technicians, customers } = useLoaderData<typeof loader>();
+  const { technicians, customers, templates } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
 
   return (
@@ -168,6 +177,19 @@ export default function NewSurveyPage() {
               <input name="visitEndTime" type="time" />
             </label>
           </div>
+          {templates.length > 1 ? (
+            <label>
+              Checklist template
+              <select name="templateId" defaultValue={templates[0]?.id}>
+                {templates.map((template) => (
+                  <option key={template.id} value={template.id}>
+                    {template.name}
+                    {template.isDefault ? " (default)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label>
             Replacement required
             <select name="replacementRequired" defaultValue="no">

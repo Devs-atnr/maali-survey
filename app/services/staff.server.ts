@@ -44,6 +44,35 @@ export async function createTechnician(input: {
   return staff;
 }
 
+export async function setStaffActive(input: {
+  shopId: string;
+  actorId: string;
+  staffId: string;
+  active: boolean;
+}) {
+  const staff = await prisma.staffUser.findFirst({
+    where: { id: input.staffId, shopId: input.shopId, role: "TECHNICIAN" },
+  });
+  if (!staff) throw new Error("Technician not found.");
+  await prisma.staffUser.update({ where: { id: staff.id }, data: { active: input.active } });
+  await recordAudit({
+    shopId: input.shopId,
+    actorId: input.actorId,
+    action: input.active ? "technician.activated" : "technician.deactivated",
+    entityType: "StaffUser",
+    entityId: staff.id,
+  });
+  return staff;
+}
+
+export async function technicianForShop(shopId: string, staffId: string) {
+  const staff = await prisma.staffUser.findFirst({
+    where: { id: staffId, shopId, role: "TECHNICIAN", active: true },
+  });
+  if (!staff) throw new Error("Active technician not found.");
+  return staff;
+}
+
 export async function listStaff(shopId: string) {
   return prisma.staffUser.findMany({
     where: { shopId },

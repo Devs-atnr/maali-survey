@@ -130,10 +130,19 @@ export async function createSurvey(input: {
       input.draft,
     );
 
-    const template = await tx.checklistTemplate.findFirst({
-      where: { shopId: input.shopId, isDefault: true },
-      include: { items: { where: { active: true }, orderBy: { position: "asc" } } },
-    });
+    const items = { items: { where: { active: true }, orderBy: { position: "asc" } } } as const;
+    const chosen = input.draft.templateId
+      ? await tx.checklistTemplate.findFirst({
+          where: { shopId: input.shopId, id: input.draft.templateId },
+          include: items,
+        })
+      : null;
+    const template =
+      chosen ??
+      (await tx.checklistTemplate.findFirst({
+        where: { shopId: input.shopId, isDefault: true },
+        include: items,
+      }));
 
     const technicians = await tx.staffUser.findMany({
       where: {
@@ -205,6 +214,16 @@ export function surveyWhere(
       filters.from || filters.to
         ? { gte: filters.from, lte: filters.to }
         : undefined,
+    OR: filters.search
+      ? [
+          { reference: { contains: filters.search, mode: "insensitive" } },
+          { serviceLocation: { contains: filters.search, mode: "insensitive" } },
+          { customer: { name: { contains: filters.search, mode: "insensitive" } } },
+          { customer: { email: { contains: filters.search, mode: "insensitive" } } },
+          { customer: { phone: { contains: filters.search } } },
+          { serviceOrder: { orderNumber: { contains: filters.search, mode: "insensitive" } } },
+        ]
+      : undefined,
   };
 }
 
