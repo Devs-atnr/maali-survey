@@ -146,7 +146,9 @@ export default function NewSurveyPage() {
               <input name="customerName" placeholder="Not needed for an existing customer" />
             </label>
             <label>
-              Shopify customer ID <span className="maali-muted">· optional</span>
+              <span>
+                Shopify customer ID <span className="maali-muted">(optional)</span>
+              </span>
               <input name="shopifyCustomerId" placeholder="Numeric ID or GID" />
             </label>
           </div>
@@ -182,7 +184,9 @@ export default function NewSurveyPage() {
               <input name="serviceLocation" required placeholder="e.g. 176-F PECHS Block 2, Karachi" />
             </label>
             <label>
-              Shopify order number <span className="maali-muted">· optional</span>
+              <span>
+                Shopify order number <span className="maali-muted">(optional)</span>
+              </span>
               <input name="orderNumber" placeholder="#1001" />
             </label>
           </div>
@@ -254,7 +258,9 @@ export default function NewSurveyPage() {
             </fieldset>
           )}
           <label>
-            Additional visit notes <span className="maali-muted">· visible to the customer</span>
+            <span>
+              Additional visit notes <span className="maali-muted">(shown to the customer)</span>
+            </span>
             <textarea name="additionalNotes" rows={3} />
           </label>
         </section>

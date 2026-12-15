@@ -635,7 +635,9 @@ function PhotosSection({ survey, editable }: { survey: SurveyEditorView; editabl
               </select>
             </label>
             <label>
-              Caption <span className="maali-muted">· optional</span>
+              <span>
+                Caption <span className="maali-muted">(optional)</span>
+              </span>
               <input name="caption" />
             </label>
             <label>
