@@ -1,0 +1,221 @@
+.maali-page {
+  color: #17211b;
+  background: #ffffff;
+}
+
+.maali-lead,
+.maali-note {
+  color: #3d4f45;
+  line-height: 1.5;
+}
+
+.maali-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.maali-stat {
+  background: #ffffff;
+  border: 1px solid #d7e5db;
+  border-top: 3px solid #247342;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.maali-stat span {
+  display: block;
+  font-size: 13px;
+  color: #3d4f45;
+}
+
+.maali-stat strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 28px;
+  line-height: 1;
+  color: #245c37;
+}
+
+.maali-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  margin: 8px 0 16px;
+}
+
+.maali-filters label,
+.maali-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #245c37;
+}
+
+.maali-filters input,
+.maali-filters select,
+.maali-form input,
+.maali-form select,
+.maali-form textarea {
+  font: inherit;
+  color: #17211b;
+  background: #ffffff;
+  border: 1px solid #c5d5cb;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.maali-form {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+}
+
+.maali-form .maali-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.maali-checks {
+  display: grid;
+  gap: 6px;
+}
+
+.maali-checks label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 500;
+  color: #17211b;
+}
+
+.maali-button,
+.maali-button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.maali-button {
+  background: #247342;
+  color: #ffffff;
+  border: 0;
+}
+
+.maali-button-secondary {
+  background: #ffffff;
+  color: #245c37;
+  border: 1px solid #247342;
+}
+
+.maali-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.maali-error {
+  color: #8a2b2b;
+  background: #fdecec;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.maali-warning {
+  color: #6a4b12;
+  background: #fff6df;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.maali-table-wrap {
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #d7e5db;
+  border-radius: 8px;
+}
+
+.maali-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.maali-table th {
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #245c37;
+  border-bottom: 1px solid #d7e5db;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.maali-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef3ef;
+  vertical-align: top;
+}
+
+.maali-table a {
+  color: #247342;
+  font-weight: 650;
+}
+
+.maali-status {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: #e7f3eb;
+  color: #245c37;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.maali-section {
+  margin-top: 22px;
+}
+
+.maali-section h2 {
+  margin: 0 0 8px;
+  color: #247342;
+  font-size: 18px;
+}
+
+.maali-dl {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.maali-dl dt {
+  color: #245c37;
+  font-weight: 650;
+}
+
+.maali-dl dd {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .maali-form .maali-split,
+  .maali-dl {
+    grid-template-columns: 1fr;
+  }
+
+  .maali-stat strong {
+    font-size: 24px;
+  }
+}

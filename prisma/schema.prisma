@@ -1,0 +1,372 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Shopify session storage. Field names are required by PrismaSessionStorage.
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Shop {
+  id              String   @id @default(cuid())
+  domain          String   @unique
+  surveySequence  Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  settings        AppSetting?
+  customers       Customer[]
+  orders          ServiceOrder[]
+  staff           StaffUser[]
+  surveys         Survey[]
+  templates       ChecklistTemplate[]
+  auditLogs       AuditLog[]
+}
+
+model AppSetting {
+  id                     String  @id @default(cuid())
+  shopId                 String  @unique
+  shop                   Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  companyName            String  @default("MAALI")
+  companyAddress         String  @default("")
+  reportFooter           String  @default("MAALI | Making Spaces Greener")
+  brandColor             String  @default("#247342")
+  logoStorageKey         String?
+  defaultTemplateId      String?
+  whatsappTemplateName   String  @default("maali_visit_report")
+  customerPortalEnabled  Boolean @default(true)
+}
+
+model Customer {
+  id                    String    @id @default(cuid())
+  shopId                String
+  shop                  Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  shopifyCustomerId     String?
+  name                  String
+  email                 String?
+  phone                 String?
+  address               String?
+  whatsappConsent       Boolean   @default(false)
+  whatsappConsentAt     DateTime?
+  whatsappConsentSource String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  orders  ServiceOrder[]
+  surveys Survey[]
+
+  @@unique([shopId, shopifyCustomerId])
+  @@index([shopId, name])
+}
+
+model ServiceOrder {
+  id              String   @id @default(cuid())
+  shopId          String
+  shop            Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  shopifyOrderId  String?
+  orderNumber     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  surveys Survey[]
+
+  @@unique([shopId, shopifyOrderId])
+  @@index([shopId, orderNumber])
+  @@index([customerId])
+}
+
+enum StaffRole {
+  SUPER_ADMIN
+  ADMIN
+  TECHNICIAN
+}
+
+model StaffUser {
+  id           String    @id @default(cuid())
+  shopId       String
+  shop         Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  email        String
+  name         String
+  role         StaffRole
+  passwordHash String?
+  active       Boolean   @default(true)
+  shopifyUserId String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  assignments      SurveyAssignment[]
+  completedItems   SurveyChecklistItem[] @relation("ChecklistCompletedBy")
+  auditLogs        AuditLog[]
+
+  @@unique([shopId, email])
+  @@index([shopId, role])
+}
+
+enum SurveyStatus {
+  DRAFT
+  IN_PROGRESS
+  AWAITING_ADMIN_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  SUBMITTED
+}
+
+model Survey {
+  id                   String       @id @default(cuid())
+  shopId               String
+  shop                 Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customerId           String
+  customer             Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  serviceOrderId       String
+  serviceOrder         ServiceOrder @relation(fields: [serviceOrderId], references: [id], onDelete: Restrict)
+  reference            String
+  status               SurveyStatus @default(DRAFT)
+  serviceLocation      String
+  visitDate            DateTime
+  visitDay             String
+  visitStartTime       String?
+  visitEndTime         String?
+  totalPlants          Int          @default(0)
+  replacementRequired  Boolean      @default(false)
+  additionalNotes      String?
+  currentVersion       Int          @default(0)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  assignments   SurveyAssignment[]
+  checklist     SurveyChecklistItem[]
+  observations  PlantObservation[]
+  photos        SurveyPhoto[]
+  followUp      SurveyFollowUp?
+  signatures    SurveySignature[]
+  versions      SurveyVersion[]
+  notifications WhatsAppNotification[]
+
+  @@unique([shopId, reference])
+  @@index([shopId, status, visitDate])
+  @@index([customerId])
+  @@index([serviceOrderId])
+}
+
+model SurveyAssignment {
+  id          String    @id @default(cuid())
+  surveyId    String
+  survey      Survey    @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  staffUserId String
+  staffUser   StaffUser @relation(fields: [staffUserId], references: [id], onDelete: Restrict)
+  assignedAt  DateTime  @default(now())
+
+  @@unique([surveyId, staffUserId])
+  @@index([staffUserId])
+}
+
+model ChecklistTemplate {
+  id        String   @id @default(cuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name      String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items ChecklistTemplateItem[]
+
+  @@index([shopId, isDefault])
+}
+
+model ChecklistTemplateItem {
+  id         String            @id @default(cuid())
+  templateId String
+  template   ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  name       String
+  position   Int
+  active     Boolean           @default(true)
+
+  @@unique([templateId, position])
+}
+
+enum ChecklistItemStatus {
+  COMPLETED
+  NOT_COMPLETED
+  NOT_APPLICABLE
+}
+
+model SurveyChecklistItem {
+  id               String               @id @default(cuid())
+  surveyId         String
+  survey           Survey               @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  name             String
+  position         Int
+  status           ChecklistItemStatus?
+  customerComment  String?
+  privateNote      String?
+  completedById    String?
+  completedBy      StaffUser?           @relation("ChecklistCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+  completedAt      DateTime?
+
+  @@unique([surveyId, position])
+  @@index([surveyId])
+}
+
+enum ObservationSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model PlantObservation {
+  id                String               @id @default(cuid())
+  surveyId          String
+  survey            Survey               @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  plantIdentification String
+  observedCondition String
+  issueDescription  String?
+  severity          ObservationSeverity?
+  replacementRequired Boolean            @default(false)
+  correctiveAction  String?
+  additionalNotes   String?
+  createdAt         DateTime             @default(now())
+
+  @@index([surveyId])
+}
+
+enum PhotoCategory {
+  AFFECTED_PLANT
+  BEFORE_ACTION
+  AFTER_ACTION
+  ADDITIONAL_INSPECTION
+}
+
+model SurveyPhoto {
+  id           String        @id @default(cuid())
+  surveyId     String
+  survey       Survey        @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  category     PhotoCategory
+  storageKey   String
+  caption      String?
+  contentType  String
+  uploadedAt   DateTime      @default(now())
+
+  @@index([surveyId, category])
+}
+
+model SurveyFollowUp {
+  id                String    @id @default(cuid())
+  surveyId          String    @unique
+  survey            Survey    @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  recordedActions   String?
+  correctiveTreatment String?
+  technicianRemarks String?
+  recommendations   String?
+  followUpRequired  Boolean   @default(false)
+  nextVisitDate     DateTime?
+  followUpNotes     String?
+}
+
+enum SignatureKind {
+  TECHNICIAN
+  AUTHORIZED_SIGNATORY
+  CUSTOMER
+}
+
+model SurveySignature {
+  id          String        @id @default(cuid())
+  surveyId    String
+  survey      Survey        @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  kind        SignatureKind
+  signerName  String?
+  storageKey  String?
+  signedAt    DateTime?
+  pending     Boolean       @default(true)
+
+  @@unique([surveyId, kind])
+}
+
+model SurveyVersion {
+  id            String   @id @default(cuid())
+  surveyId      String
+  survey        Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  snapshot      Json
+  pdfStorageKey String?
+  createdAt     DateTime @default(now())
+
+  notifications WhatsAppNotification[]
+
+  @@unique([surveyId, versionNumber])
+}
+
+enum WhatsAppDeliveryStatus {
+  QUEUED
+  PROCESSING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+model WhatsAppNotification {
+  id               String                  @id @default(cuid())
+  surveyId         String
+  survey           Survey                  @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  surveyVersionId  String?
+  surveyVersion    SurveyVersion?          @relation(fields: [surveyVersionId], references: [id], onDelete: SetNull)
+  idempotencyKey   String                  @unique
+  toPhone          String
+  templateName     String
+  status           WhatsAppDeliveryStatus  @default(QUEUED)
+  whatsappMessageId String?
+  attemptCount     Int                     @default(0)
+  lastError        String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  @@index([surveyId, status])
+}
+
+model WhatsAppWebhookEvent {
+  id          String   @id @default(cuid())
+  eventKey    String   @unique
+  payload     Json
+  receivedAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  shopId      String
+  shop        Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  actorId     String?
+  actor       StaffUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action      String
+  entityType  String
+  entityId    String
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+
+  @@index([shopId, createdAt])
+  @@index([entityType, entityId])
+}
