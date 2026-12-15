@@ -1,3 +1,4 @@
+import { Form, Link } from "react-router";
 import { SURVEY_STATUSES, statusLabel } from "../services/survey/domain";
 
 type Option = { id: string; name: string };
@@ -21,7 +22,12 @@ export function SurveyFilters({
   };
 }) {
   return (
-    <form className="maali-filters" method="get" action={action}>
+    <Form
+      className="maali-filters"
+      method="get"
+      action={action}
+      key={JSON.stringify(values)}
+    >
       <label>
         From
         <input type="date" name="from" defaultValue={values.from} />
@@ -74,9 +80,9 @@ export function SurveyFilters({
       <button className="maali-button" type="submit">
         Apply
       </button>
-      <a className="maali-button-secondary" href={action}>
+      <Link className="maali-button-secondary" to={action}>
         Clear
-      </a>
-    </form>
+      </Link>
+    </Form>
   );
 }

@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Form, redirect, useActionData, useLoaderData } from "react-router";
+import prisma from "../db.server";
 import { requireAdmin } from "../services/auth/admin-context.server";
 import { lookupShopifyParty } from "../services/shopify/lookup.server";
 import {
@@ -21,12 +22,26 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { admin, shop, staff } = await requireAdmin(request);
   const form = await request.formData();
+  const existingId = String(form.get("existingCustomerId") || "");
+  const existing = existingId
+    ? await prisma.customer.findFirst({ where: { id: existingId, shopId: shop.id } })
+    : null;
   const enteredCustomerId = String(form.get("shopifyCustomerId") || "").trim();
   const enteredOrder = String(form.get("orderNumber") || "").trim();
   let warning: string | null = null;
-  let party: Awaited<ReturnType<typeof lookupShopifyParty>>["party"] = null;
+  let party: Awaited<ReturnType<typeof lookupShopifyParty>>["party"] = existing
+    ? {
+        shopifyCustomerId: existing.shopifyCustomerId,
+        name: existing.name,
+        email: existing.email,
+        phone: existing.phone,
+        address: existing.address,
+        shopifyOrderId: null,
+        orderNumber: enteredOrder || null,
+      }
+    : null;
 
-  if (enteredCustomerId || enteredOrder) {
+  if (!existing && (enteredCustomerId || enteredOrder)) {
     const lookup = await lookupShopifyParty(admin, {
       customerId: enteredCustomerId,
       orderNumber: enteredOrder,
@@ -75,7 +90,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export default function NewSurveyPage() {
-  const { technicians } = useLoaderData<typeof loader>();
+  const { technicians, customers } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
 
   return (
@@ -88,9 +103,22 @@ export default function NewSurveyPage() {
         {result?.error ? <p className="maali-error">{result.error}</p> : null}
         {result?.warning ? <p className="maali-warning">{result.warning}</p> : null}
         <Form className="maali-form" method="post">
+          {customers.length > 0 ? (
+            <label>
+              Existing customer
+              <select name="existingCustomerId" defaultValue="">
+                <option value="">New customer (type details below)</option>
+                {customers.map((customer) => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label>
             Customer name
-            <input name="customerName" required />
+            <input name="customerName" placeholder="Leave blank when choosing an existing customer" />
           </label>
           <div className="maali-split">
             <label>
