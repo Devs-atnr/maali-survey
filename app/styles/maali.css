@@ -39,6 +39,7 @@
   font-size: 14px;
   line-height: 1.45;
   display: grid;
+  align-content: start;
   gap: 16px;
   padding-bottom: 32px;
 }
@@ -1269,7 +1270,17 @@ ul.maali-warning {
 
 .maali-tech-login {
   display: grid;
+  align-content: start;
   gap: 12px;
+}
+
+.maali-tech-main,
+.maali-tech-login .maali-form {
+  align-content: start;
+}
+
+.maali-tech-login .maali-note {
+  margin: -6px 0 4px;
 }
 
 .maali-button-block {
