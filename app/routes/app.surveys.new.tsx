@@ -1,5 +1,5 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { Form, redirect, useActionData, useLoaderData } from "react-router";
+import { Form, Link, redirect, useActionData, useLoaderData } from "react-router";
 import prisma from "../db.server";
 import { requireAdmin } from "../services/auth/admin-context.server";
 import { lookupShopifyParty } from "../services/shopify/lookup.server";
@@ -104,19 +104,34 @@ export default function NewSurveyPage() {
 
   return (
     <s-page heading="Create survey">
-      <s-section>
+      <Form className="maali-stack" method="post">
+        <div>
+          <Link className="maali-button-plain" to="/app/surveys">
+            ← All surveys
+          </Link>
+        </div>
         <p className="maali-lead">
-          One Shopify order can have a separate survey for every maintenance
-          visit. Leave the Shopify fields blank to record a visit manually.
+          Each maintenance visit gets its own survey, and one Shopify order can have
+          many. Leave the Shopify fields blank to record a visit manually.
         </p>
         {result?.error ? <p className="maali-error">{result.error}</p> : null}
         {result?.warning ? <p className="maali-warning">{result.warning}</p> : null}
-        <Form className="maali-form" method="post">
+
+        <section className="maali-card maali-form">
+          <header>
+            <div className="maali-section-heading">
+              <span className="maali-letter">1</span>
+              <div>
+                <h2>Customer</h2>
+                <p className="maali-note">Pick a synced customer, or enter a new one.</p>
+              </div>
+            </div>
+          </header>
           {customers.length > 0 ? (
             <label>
               Existing customer
               <select name="existingCustomerId" defaultValue="">
-                <option value="">New customer (type details below)</option>
+                <option value="">New customer — enter details below</option>
                 {customers.map((customer) => (
                   <option key={customer.id} value={customer.id}>
                     {customer.name}
@@ -125,18 +140,14 @@ export default function NewSurveyPage() {
               </select>
             </label>
           ) : null}
-          <label>
-            Customer name
-            <input name="customerName" placeholder="Leave blank when choosing an existing customer" />
-          </label>
           <div className="maali-split">
             <label>
-              Shopify customer ID
-              <input name="shopifyCustomerId" placeholder="Numeric ID or GID" />
+              Customer name
+              <input name="customerName" placeholder="Not needed for an existing customer" />
             </label>
             <label>
-              Shopify order number
-              <input name="orderNumber" placeholder="#1001" />
+              Shopify customer ID <span className="maali-muted">· optional</span>
+              <input name="shopifyCustomerId" placeholder="Numeric ID or GID" />
             </label>
           </div>
           <div className="maali-split">
@@ -146,82 +157,117 @@ export default function NewSurveyPage() {
             </label>
             <label>
               Phone
-              <input name="phone" />
+              <input name="phone" type="tel" />
             </label>
           </div>
           <label>
             Customer address
             <textarea name="address" rows={2} />
           </label>
-          <label>
-            Service location
-            <input name="serviceLocation" required />
-          </label>
+        </section>
+
+        <section className="maali-card maali-form">
+          <header>
+            <div className="maali-section-heading">
+              <span className="maali-letter">2</span>
+              <div>
+                <h2>Visit</h2>
+                <p className="maali-note">Where and when the maintenance takes place.</p>
+              </div>
+            </div>
+          </header>
           <div className="maali-split">
+            <label>
+              Service location
+              <input name="serviceLocation" required placeholder="e.g. 176-F PECHS Block 2, Karachi" />
+            </label>
+            <label>
+              Shopify order number <span className="maali-muted">· optional</span>
+              <input name="orderNumber" placeholder="#1001" />
+            </label>
+          </div>
+          <div className="maali-split-3">
             <label>
               Visit date
               <input name="visitDate" type="date" required />
             </label>
             <label>
-              Total plants maintained
-              <input name="totalPlants" type="number" min="0" step="1" defaultValue="0" />
-            </label>
-          </div>
-          <div className="maali-split">
-            <label>
-              Visit start time
+              Start time
               <input name="visitStartTime" type="time" />
             </label>
             <label>
-              Visit end time
+              End time
               <input name="visitEndTime" type="time" />
             </label>
           </div>
-          {templates.length > 1 ? (
+          <div className={templates.length > 1 ? "maali-split-3" : "maali-split"}>
             <label>
-              Checklist template
-              <select name="templateId" defaultValue={templates[0]?.id}>
-                {templates.map((template) => (
-                  <option key={template.id} value={template.id}>
-                    {template.name}
-                    {template.isDefault ? " (default)" : ""}
-                  </option>
-                ))}
+              Total plants maintained
+              <input name="totalPlants" type="number" min="0" step="1" defaultValue="0" />
+            </label>
+            <label>
+              Replacement required
+              <select name="replacementRequired" defaultValue="no">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
               </select>
             </label>
-          ) : null}
-          <label>
-            Replacement required
-            <select name="replacementRequired" defaultValue="no">
-              <option value="no">No</option>
-              <option value="yes">Yes</option>
-            </select>
-          </label>
-          <fieldset className="maali-checks">
-            <legend>Assigned technicians</legend>
-            {technicians.length === 0 ? (
-              <p className="maali-note">
-                No technicians yet. You can still create the survey and assign
-                someone later.
-              </p>
-            ) : (
-              technicians.map((technician) => (
+            {templates.length > 1 ? (
+              <label>
+                Checklist template
+                <select name="templateId" defaultValue={templates[0]?.id}>
+                  {templates.map((template) => (
+                    <option key={template.id} value={template.id}>
+                      {template.name}
+                      {template.isDefault ? " (default)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
+        </section>
+
+        <section className="maali-card maali-form">
+          <header>
+            <div className="maali-section-heading">
+              <span className="maali-letter">3</span>
+              <div>
+                <h2>Team and notes</h2>
+                <p className="maali-note">Assigned technicians see this visit in their portal.</p>
+              </div>
+            </div>
+          </header>
+          {technicians.length === 0 ? (
+            <p className="maali-note">
+              No technicians yet. You can create the survey now and assign someone later.
+            </p>
+          ) : (
+            <fieldset className="maali-checks">
+              <legend>Assigned technicians</legend>
+              {technicians.map((technician) => (
                 <label key={technician.id}>
                   <input type="checkbox" name="technicianIds" value={technician.id} />
                   {technician.name}
                 </label>
-              ))
-            )}
-          </fieldset>
+              ))}
+            </fieldset>
+          )}
           <label>
-            Additional visit notes
+            Additional visit notes <span className="maali-muted">· visible to the customer</span>
             <textarea name="additionalNotes" rows={3} />
           </label>
+        </section>
+
+        <div className="maali-form-footer">
+          <Link className="maali-button-secondary" to="/app/surveys">
+            Cancel
+          </Link>
           <button className="maali-button" type="submit">
-            Save draft survey
+            Create draft survey
           </button>
-        </Form>
-      </s-section>
+        </div>
+      </Form>
     </s-page>
   );
 }

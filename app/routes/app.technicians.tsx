@@ -15,7 +15,9 @@ import {
   technicianForShop,
   validateTechnician,
 } from "../services/staff.server";
-import { statusLabel } from "../services/survey/domain";
+import { ActionResult, Badge, Banner } from "../components/ui";
+
+const ROLE_LABELS = { SUPER_ADMIN: "Owner", ADMIN: "Admin", TECHNICIAN: "Technician" } as const;
 
 export { headers } from "../shopify-boundary";
 
@@ -95,76 +97,86 @@ export default function TechniciansPage() {
 
   return (
     <s-page heading="Technicians">
-      <s-section>
+      <div className="maali-stack">
         <p className="maali-lead">
-          Technicians sign in to the mobile portal at <strong>{portalUrl}</strong>. They only
-          see visits assigned to them, can save drafts and submit for review, and cannot
-          publish reports or send WhatsApp messages.
+          Technicians use the mobile portal at <strong>{portalUrl}</strong>. They only see
+          visits assigned to them and cannot publish reports or send WhatsApp messages.
         </p>
         {!emailEnabled ? (
-          <p className="maali-warning">
-            Email sign-in is not configured yet (SMTP settings are missing). Use “Copy login
-            link” and send the link to the technician yourself. Each link works once and
-            expires after {linkHours} hours.
-          </p>
+          <Banner tone="info">
+            Email sign-in isn’t set up yet. Use <strong>Copy login link</strong> and send it to
+            the technician on WhatsApp or SMS. Each link works once and expires after {linkHours}{" "}
+            hours.
+          </Banner>
         ) : null}
-        {result?.error ? <p className="maali-error">{result.error}</p> : null}
-        {result?.message ? <p className="maali-success">{result.message}</p> : null}
+        <ActionResult result={result} />
         {result?.link ? (
-          <div className="maali-success">
-            <p>
-              One-time login link for {result.linkFor} (expires in {linkHours} hours):
-            </p>
-            <input
-              readOnly
-              value={result.link}
-              onFocus={(event) => event.currentTarget.select()}
-              style={{ width: "100%" }}
-            />
-            <button
-              type="button"
-              className="maali-button-secondary"
-              onClick={() => navigator.clipboard?.writeText(result.link || "")}
-            >
-              Copy to clipboard
-            </button>
-          </div>
+          <section className="maali-card">
+            <h2>Login link for {result.linkFor}</h2>
+            <p className="maali-note">Works once · expires in {linkHours} hours</p>
+            <div className="maali-inline-form">
+              <input
+                readOnly
+                value={result.link}
+                aria-label="Login link"
+                onFocus={(event) => event.currentTarget.select()}
+                style={{ flex: "1 1 280px" }}
+              />
+              <button
+                type="button"
+                className="maali-button"
+                onClick={() => navigator.clipboard?.writeText(result.link || "")}
+              >
+                Copy link
+              </button>
+            </div>
+          </section>
         ) : null}
-        <Form className="maali-form" method="post" key={staff.length}>
-          <input type="hidden" name="intent" value="create" />
-          <div className="maali-split">
+
+        <section className="maali-card">
+          <h2>Add a technician</h2>
+          <Form className="maali-inline-form" method="post" key={staff.length}>
+            <input type="hidden" name="intent" value="create" />
             <label>
-              Name
+              Full name
               <input name="name" required />
             </label>
             <label>
               Email
               <input name="email" type="email" required />
             </label>
-          </div>
-          <button className="maali-button" type="submit">
-            Add technician
-          </button>
-        </Form>
-        <div className="maali-section">
+            <button className="maali-button" type="submit">
+              Add technician
+            </button>
+          </Form>
+        </section>
+
+        <section className="maali-card maali-card-flush">
+          <header>
+            <h2>Staff</h2>
+            <span className="maali-note">{staff.length} people</span>
+          </header>
           <div className="maali-table-wrap">
             <table className="maali-table">
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>Email</th>
                   <th>Role</th>
-                  <th>Active</th>
+                  <th>Status</th>
                   <th>Portal access</th>
                 </tr>
               </thead>
               <tbody>
                 {staff.map((person) => (
                   <tr key={person.id}>
-                    <td>{person.name}</td>
-                    <td>{person.email}</td>
-                    <td>{statusLabel(person.role)}</td>
-                    <td>{person.active ? "Yes" : "No"}</td>
+                    <td>
+                      <span className="maali-cell-main">{person.name}</span>
+                      <span className="maali-cell-sub">{person.email}</span>
+                    </td>
+                    <td>{ROLE_LABELS[person.role]}</td>
+                    <td>
+                      <Badge tone={person.active ? "green" : "gray"}>{person.active ? "Active" : "Inactive"}</Badge>
+                    </td>
                     <td>
                       {person.role === "TECHNICIAN" ? (
                         <div className="maali-actions">
@@ -182,26 +194,25 @@ export default function TechniciansPage() {
                                   <input type="hidden" name="intent" value="email_link" />
                                   <input type="hidden" name="staffId" value={person.id} />
                                   <button type="submit" className="maali-button-secondary">
-                                    Email login link
+                                    Email link
                                   </button>
                                 </Form>
                               ) : null}
                             </>
                           ) : null}
                           <Form method="post">
-                            <input
-                              type="hidden"
-                              name="intent"
-                              value={person.active ? "deactivate" : "activate"}
-                            />
+                            <input type="hidden" name="intent" value={person.active ? "deactivate" : "activate"} />
                             <input type="hidden" name="staffId" value={person.id} />
-                            <button type="submit" className="maali-button-secondary">
-                              {person.active ? "Deactivate" : "Activate"}
+                            <button
+                              type="submit"
+                              className={person.active ? "maali-button-plain" : "maali-button-secondary"}
+                            >
+                              {person.active ? "Deactivate" : "Reactivate"}
                             </button>
                           </Form>
                         </div>
                       ) : (
-                        <span className="maali-note">Uses Shopify admin</span>
+                        <span className="maali-note">Signs in through Shopify</span>
                       )}
                     </td>
                   </tr>
@@ -209,8 +220,8 @@ export default function TechniciansPage() {
               </tbody>
             </table>
           </div>
-        </div>
-      </s-section>
+        </section>
+      </div>
     </s-page>
   );
 }

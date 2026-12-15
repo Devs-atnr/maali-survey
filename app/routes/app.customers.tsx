@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
+import { Badge, EmptyState } from "../components/ui";
 import prisma from "../db.server";
 import { recordAudit } from "../services/audit.server";
 import { requireAdmin } from "../services/auth/admin-context.server";
@@ -130,77 +131,104 @@ export default function CustomersPage() {
 
   return (
     <s-page heading="Customers">
-      <s-section>
-        <p className="maali-lead">
-          Customers from your Shopify store, plus anyone added manually on a
-          survey. WhatsApp consent stays off until a customer opts in.
-        </p>
-        <Form method="post" className="maali-actions">
-          <input type="hidden" name="intent" value="sync" />
-          <button className="maali-button" type="submit" disabled={syncing}>
-            {syncing ? "Syncing…" : "Sync from Shopify"}
-          </button>
-        </Form>
+      <div className="maali-stack">
+        <div className="maali-row">
+          <p className="maali-lead">
+            Shopify customers plus anyone added manually on a survey. WhatsApp stays off
+            until a customer opts in.
+          </p>
+          <Form method="post">
+            <input type="hidden" name="intent" value="sync" />
+            <button className="maali-button" type="submit" disabled={syncing}>
+              {syncing ? "Syncing…" : "Sync from Shopify"}
+            </button>
+          </Form>
+        </div>
         <SyncMessage result={result ?? autoSync} />
-        <Form method="get" className="maali-filters" key={q}>
-          <label>
-            Search customers
-            <input type="search" name="q" defaultValue={q} placeholder="Name, email, phone or Shopify ID" />
-          </label>
-          <button className="maali-button" type="submit">
-            Search
-          </button>
-          <Link className="maali-button-secondary" to="/app/customers">
-            Clear
-          </Link>
-        </Form>
-        {customers.length === 0 ? (
-          <p className="maali-note">{q ? "No customers match that search." : "No customers yet."}</p>
-        ) : (
-          <div className="maali-table-wrap">
-            <table className="maali-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Shopify customer</th>
-                  <th>Orders</th>
-                  <th>Surveys</th>
-                  <th>WhatsApp consent</th>
-                </tr>
-              </thead>
-              <tbody>
-                {customers.map((customer) => (
-                  <tr key={customer.id}>
-                    <td>{customer.name}</td>
-                    <td>{customer.email || "—"}</td>
-                    <td>{customer.phone || "—"}</td>
-                    <td>
-                      {customer.shopifyCustomerId
-                        ? customer.shopifyCustomerId.split("/").pop()
-                        : "Not linked"}
-                    </td>
-                    <td>{customer.orders}</td>
-                    <td>{customer.surveys}</td>
-                    <td>
-                      <Form method="post" className="maali-actions">
-                        <input type="hidden" name="intent" value="consent" />
-                        <input type="hidden" name="customerId" value={customer.id} />
-                        <input type="hidden" name="consent" value={customer.whatsappConsent ? "no" : "yes"} />
-                        <span>{customer.whatsappConsent ? "Yes" : "No"}</span>
-                        <button type="submit" className="maali-button-secondary">
-                          {customer.whatsappConsent ? "Remove" : "Record consent"}
-                        </button>
-                      </Form>
-                    </td>
+
+        <section className="maali-card maali-card-flush">
+          <header>
+            <Form method="get" className="maali-inline-form" key={q} style={{ flex: 1 }}>
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                aria-label="Search customers"
+                placeholder="Search by name, email, phone or Shopify ID"
+                style={{ flex: "1 1 260px" }}
+              />
+              <button className="maali-button-secondary" type="submit">
+                Search
+              </button>
+              {q ? (
+                <Link className="maali-button-plain" to="/app/customers">
+                  Clear
+                </Link>
+              ) : null}
+            </Form>
+          </header>
+          {customers.length === 0 ? (
+            <EmptyState
+              title={q ? "No customers match that search" : "No customers yet"}
+              action={
+                q ? undefined : (
+                  <span className="maali-note">Press “Sync from Shopify” to import your store’s customers.</span>
+                )
+              }
+            >
+              {q ? "Try a shorter name, or search by phone number or email." : null}
+            </EmptyState>
+          ) : (
+            <div className="maali-table-wrap">
+              <table className="maali-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Shopify</th>
+                    <th>Orders</th>
+                    <th>Surveys</th>
+                    <th>WhatsApp</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </s-section>
+                </thead>
+                <tbody>
+                  {customers.map((customer) => (
+                    <tr key={customer.id}>
+                      <td>
+                        <span className="maali-cell-main">{customer.name}</span>
+                        <span className="maali-cell-sub">{customer.email || "No email"}</span>
+                      </td>
+                      <td>{customer.phone || <span className="maali-muted">—</span>}</td>
+                      <td>
+                        {customer.shopifyCustomerId ? (
+                          <Badge tone="blue">#{customer.shopifyCustomerId.split("/").pop()}</Badge>
+                        ) : (
+                          <Badge tone="gray">Manual</Badge>
+                        )}
+                      </td>
+                      <td>{customer.orders}</td>
+                      <td>{customer.surveys}</td>
+                      <td>
+                        <Form method="post" className="maali-actions">
+                          <input type="hidden" name="intent" value="consent" />
+                          <input type="hidden" name="customerId" value={customer.id} />
+                          <input type="hidden" name="consent" value={customer.whatsappConsent ? "no" : "yes"} />
+                          <Badge tone={customer.whatsappConsent ? "green" : "gray"}>
+                            {customer.whatsappConsent ? "Opted in" : "No consent"}
+                          </Badge>
+                          <button type="submit" className="maali-button-plain">
+                            {customer.whatsappConsent ? "Remove" : "Record consent"}
+                          </button>
+                        </Form>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
     </s-page>
   );
 }

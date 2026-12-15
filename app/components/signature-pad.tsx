@@ -5,19 +5,31 @@ export function SignaturePad({ name }: { name: string }) {
   const drawing = useRef(false);
   const [value, setValue] = useState("");
 
+  // The pad can start hidden (inside a closed <details>), so size the canvas
+  // whenever it actually gets dimensions.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = canvas.offsetWidth * ratio;
-    canvas.height = canvas.offsetHeight * ratio;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    context.scale(ratio, ratio);
-    context.lineWidth = 2;
-    context.lineCap = "round";
-    context.lineJoin = "round";
-    context.strokeStyle = "#17211b";
+    const resize = () => {
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.round(canvas.offsetWidth * ratio);
+      const height = Math.round(canvas.offsetHeight * ratio);
+      if (!width || (canvas.width === width && canvas.height === height)) return;
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.scale(ratio, ratio);
+      context.lineWidth = 2;
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.strokeStyle = "#17211b";
+      setValue("");
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    return () => observer.disconnect();
   }, []);
 
   function point(event: React.PointerEvent<HTMLCanvasElement>) {
@@ -54,7 +66,13 @@ export function SignaturePad({ name }: { name: string }) {
 
   function clear() {
     const canvas = canvasRef.current;
-    canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+    const context = canvas?.getContext("2d");
+    if (canvas && context) {
+      context.save();
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.restore();
+    }
     setValue("");
   }
 
@@ -69,7 +87,7 @@ export function SignaturePad({ name }: { name: string }) {
         aria-label="Signature drawing area"
       />
       <input type="hidden" name={name} value={value} />
-      <button type="button" className="maali-button-secondary" onClick={clear}>
+      <button type="button" className="maali-button-plain" onClick={clear}>
         Clear drawing
       </button>
     </div>

@@ -33,9 +33,15 @@ export default function App() {
         <s-link href="/app/settings">Settings</s-link>
       </s-app-nav>
       <div className="maali-page">
-        <p className="maali-note">
-          Signed in as {staffName} ({role.toLowerCase().replaceAll("_", " ")})
-        </p>
+        <div className="maali-userbar">
+          <span>{staffName}</span>
+          <span className="maali-badge" data-tone={role === "SUPER_ADMIN" ? "success" : "green"}>
+            {role === "SUPER_ADMIN" ? "Owner" : "Admin"}
+          </span>
+          <span className="maali-avatar" aria-hidden="true">
+            {staffName.trim().charAt(0).toUpperCase() || "M"}
+          </span>
+        </div>
         <Outlet />
       </div>
     </AppProvider>

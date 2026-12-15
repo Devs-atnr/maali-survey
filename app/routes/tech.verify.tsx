@@ -21,10 +21,14 @@ export default function VerifyLogin() {
   const { token } = useLoaderData<typeof loader>();
   return (
     <section className="maali-card maali-tech-login">
-      <h1>Sign in to the technician portal</h1>
+      <div className="maali-tech-login-mark" aria-hidden="true">
+        M
+      </div>
+      <h1>You’re almost in</h1>
+      <p className="maali-note">Tap continue to open your assigned visits on this device.</p>
       <Form method="post" className="maali-form">
         <input type="hidden" name="token" value={token} />
-        <button type="submit" className="maali-button">
+        <button type="submit" className="maali-button maali-button-block">
           Continue
         </button>
       </Form>

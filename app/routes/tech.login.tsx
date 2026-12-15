@@ -39,7 +39,11 @@ export default function TechnicianLogin() {
 
   return (
     <section className="maali-card maali-tech-login">
-      <h1>Sign in</h1>
+      <div className="maali-tech-login-mark" aria-hidden="true">
+        M
+      </div>
+      <h1>Technician sign in</h1>
+      <p className="maali-note">We’ll email you a one-time link. No password needed.</p>
       {expired ? (
         <p className="maali-warning">That login link has expired or was already used. Request a new one.</p>
       ) : null}
@@ -51,17 +55,17 @@ export default function TechnicianLogin() {
         </p>
       ) : null}
       {!emailEnabled ? (
-        <p className="maali-note">
-          Email sign-in is not set up yet. Your admin can copy a login link for you from the
-          Technicians page in the MAALI Shopify app.
+        <p className="maali-info">
+          Email sign-in isn’t set up yet. Ask your admin to copy a login link for you from
+          the Technicians page in the MAALI Shopify app.
         </p>
       ) : null}
       <Form method="post" className="maali-form">
         <label>
           Work email
-          <input type="email" name="email" autoComplete="email" required />
+          <input type="email" name="email" autoComplete="email" inputMode="email" required />
         </label>
-        <button type="submit" className="maali-button">
+        <button type="submit" className="maali-button maali-button-block">
           Email me a login link
         </button>
       </Form>

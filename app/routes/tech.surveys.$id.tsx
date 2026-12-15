@@ -25,14 +25,13 @@ export default function TechnicianSurvey() {
   const { survey } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   return (
-    <section>
-      <p>
-        <Link to="/tech" className="maali-button-secondary">
-          My visits
+    <>
+      <div>
+        <Link to="/tech" className="maali-button-plain">
+          ← My visits
         </Link>
-      </p>
-      <h1>{survey.reference}</h1>
+      </div>
       <SurveyEditor survey={survey} result={result} />
-    </section>
+    </>
   );
 }

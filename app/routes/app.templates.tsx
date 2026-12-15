@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Form, useActionData, useLoaderData } from "react-router";
+import { ActionResult, Badge, EmptyState } from "../components/ui";
 import { requireAdmin } from "../services/auth/admin-context.server";
 import {
   applyTemplateAction,
@@ -53,100 +54,125 @@ export default function TemplatesPage() {
 
   return (
     <s-page heading="Checklist templates">
-      <s-section>
+      <div className="maali-stack">
         <p className="maali-lead">
-          New surveys copy the active items from the chosen template (the default
-          unless another is picked on Create Survey). Editing a template never
-          changes surveys that already exist.
+          New surveys copy the active items from the chosen template. Editing a template
+          never changes surveys that already exist.
         </p>
-        {result?.error ? <p className="maali-error">{result.error}</p> : null}
-        {result?.message ? <p className="maali-success">{result.message}</p> : null}
+        <ActionResult result={result} />
 
-        {templates.map((template) => (
-          <div className="maali-section maali-card" key={template.id}>
-            <h2>
-              {template.name}
-              {template.isDefault ? " (default)" : ""}
-            </h2>
-            <div className="maali-actions">
-              <Form method="post" className="maali-filters" key={`name-${template.name}`}>
-                <Hidden intent="rename" templateId={template.id} />
-                <label>
-                  Template name
-                  <input name="name" defaultValue={template.name} required />
-                </label>
-                <button type="submit" className="maali-button-secondary">
-                  Rename
-                </button>
-              </Form>
-              {!template.isDefault ? (
-                <>
-                  <Form method="post">
-                    <Hidden intent="set_default" templateId={template.id} />
-                    <button type="submit" className="maali-button-secondary">
-                      Make default
-                    </button>
-                  </Form>
-                  <Form
-                    method="post"
-                    onSubmit={(event) => {
-                      if (!confirm(`Delete template "${template.name}"?`)) event.preventDefault();
-                    }}
-                  >
-                    <Hidden intent="delete" templateId={template.id} />
-                    <button type="submit" className="maali-button-secondary">
-                      Delete template
-                    </button>
-                  </Form>
-                </>
-              ) : null}
-            </div>
+        {templates.length === 0 ? (
+          <section className="maali-card">
+            <EmptyState title="No templates yet">
+              Create one below. Surveys use it as their starting checklist.
+            </EmptyState>
+          </section>
+        ) : null}
 
-            <ul className="maali-reorder">
-              {template.items.map((item, index) => (
-                <li key={item.id}>
-                  <Form method="post" className="maali-actions" key={`${item.id}-${item.name}`}>
-                    <Hidden intent="rename_item" templateId={template.id} itemId={item.id} />
-                    <input name="name" defaultValue={item.name} required aria-label="Item name" />
+        {templates.map((template) => {
+          const activeCount = template.items.filter((item) => item.active).length;
+          return (
+            <section className="maali-card maali-card-flush" key={template.id}>
+              <header>
+                <div className="maali-row" style={{ gap: 8 }}>
+                  <h2>{template.name}</h2>
+                  {template.isDefault ? <Badge tone="success">Default</Badge> : null}
+                  <Badge>
+                    {activeCount} active item{activeCount === 1 ? "" : "s"}
+                  </Badge>
+                </div>
+                {!template.isDefault ? (
+                  <div className="maali-actions">
+                    <Form method="post">
+                      <Hidden intent="set_default" templateId={template.id} />
+                      <button type="submit" className="maali-button-secondary">
+                        Make default
+                      </button>
+                    </Form>
+                    <Form
+                      method="post"
+                      onSubmit={(event) => {
+                        if (!confirm(`Delete template "${template.name}"?`)) event.preventDefault();
+                      }}
+                    >
+                      <Hidden intent="delete" templateId={template.id} />
+                      <button type="submit" className="maali-button-danger">
+                        Delete
+                      </button>
+                    </Form>
+                  </div>
+                ) : null}
+              </header>
+              <div className="maali-card-body maali-stack">
+                <ul className="maali-reorder">
+                  {template.items.map((item, index) => (
+                    <li key={item.id} data-inactive={item.active ? undefined : "true"}>
+                      <span className="maali-reorder-index">{index + 1}</span>
+                      <Form method="post" className="maali-inline-form" key={`${item.id}-${item.name}`} style={{ flex: 1 }}>
+                        <Hidden intent="rename_item" templateId={template.id} itemId={item.id} />
+                        <input name="name" defaultValue={item.name} required aria-label="Item name" style={{ flex: 1 }} />
+                        <button type="submit" className="maali-button-plain">
+                          Save
+                        </button>
+                      </Form>
+                      {item.active ? null : <Badge>Inactive</Badge>}
+                      <Form method="post" className="maali-actions">
+                        <Hidden intent="move_item" templateId={template.id} itemId={item.id} />
+                        <button
+                          type="submit"
+                          name="direction"
+                          value="up"
+                          className="maali-button-secondary"
+                          disabled={index === 0}
+                          aria-label={`Move ${item.name} up`}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="submit"
+                          name="direction"
+                          value="down"
+                          className="maali-button-secondary"
+                          disabled={index === template.items.length - 1}
+                          aria-label={`Move ${item.name} down`}
+                        >
+                          ↓
+                        </button>
+                      </Form>
+                      <Form method="post">
+                        <Hidden intent="toggle_item" templateId={template.id} itemId={item.id} />
+                        <button type="submit" className="maali-button-plain">
+                          {item.active ? "Deactivate" : "Activate"}
+                        </button>
+                      </Form>
+                    </li>
+                  ))}
+                </ul>
+                <Form method="post" className="maali-inline-form" key={`add-${template.items.length}`}>
+                  <Hidden intent="add_item" templateId={template.id} />
+                  <input name="name" required aria-label="New checklist item" placeholder="New checklist item" style={{ flex: "1 1 240px" }} />
+                  <button type="submit" className="maali-button-secondary">
+                    Add item
+                  </button>
+                </Form>
+                <details>
+                  <summary className="maali-button-plain">Rename template</summary>
+                  <Form method="post" className="maali-inline-form" key={`name-${template.name}`}>
+                    <Hidden intent="rename" templateId={template.id} />
+                    <input name="name" defaultValue={template.name} required aria-label="Template name" style={{ flex: "1 1 240px" }} />
                     <button type="submit" className="maali-button-secondary">
-                      Save
+                      Save name
                     </button>
                   </Form>
-                  {item.active ? null : <span className="maali-note">(inactive)</span>}
-                  <Form method="post">
-                    <Hidden intent="move_item" templateId={template.id} itemId={item.id} />
-                    <button type="submit" name="direction" value="up" className="maali-button-secondary" disabled={index === 0}>
-                      Up
-                    </button>
-                    <button type="submit" name="direction" value="down" className="maali-button-secondary" disabled={index === template.items.length - 1}>
-                      Down
-                    </button>
-                  </Form>
-                  <Form method="post">
-                    <Hidden intent="toggle_item" templateId={template.id} itemId={item.id} />
-                    <button type="submit" className="maali-button-secondary">
-                      {item.active ? "Deactivate" : "Activate"}
-                    </button>
-                  </Form>
-                </li>
-              ))}
-            </ul>
-            <Form method="post" className="maali-filters" key={`add-${template.items.length}`}>
-              <Hidden intent="add_item" templateId={template.id} />
-              <label>
-                New item
-                <input name="name" required />
-              </label>
-              <button type="submit" className="maali-button-secondary">
-                Add item
-              </button>
-            </Form>
-          </div>
-        ))}
+                </details>
+              </div>
+            </section>
+          );
+        })}
 
-        <div className="maali-section">
+        <section className="maali-card">
           <h2>New template</h2>
-          <Form method="post" className="maali-filters" key={`new-${templates.length}`}>
+          <Form method="post" className="maali-inline-form" key={`new-${templates.length}`}>
             <input type="hidden" name="intent" value="create" />
             <label>
               Name
@@ -167,8 +193,8 @@ export default function TemplatesPage() {
               Create template
             </button>
           </Form>
-        </div>
-      </s-section>
+        </section>
+      </div>
     </s-page>
   );
 }

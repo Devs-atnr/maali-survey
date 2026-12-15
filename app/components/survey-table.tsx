@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { statusLabel } from "../services/survey/domain";
+import { EmptyState, StatusBadge } from "./ui";
 
 export type SurveyRow = {
   id: string;
@@ -12,9 +12,21 @@ export type SurveyRow = {
   location: string;
 };
 
-export function SurveyTable({ rows }: { rows: SurveyRow[] }) {
+export function SurveyTable({
+  rows,
+  emptyTitle = "No surveys match these filters",
+  emptyAction,
+}: {
+  rows: SurveyRow[];
+  emptyTitle?: string;
+  emptyAction?: React.ReactNode;
+}) {
   if (rows.length === 0) {
-    return <p className="maali-note">No surveys match these filters.</p>;
+    return (
+      <EmptyState icon="⌕" title={emptyTitle} action={emptyAction}>
+        Try clearing a filter, or create a new survey for a visit.
+      </EmptyState>
+    );
   }
 
   return (
@@ -24,10 +36,9 @@ export function SurveyTable({ rows }: { rows: SurveyRow[] }) {
           <tr>
             <th>Survey</th>
             <th>Customer</th>
-            <th>Order</th>
             <th>Visit date</th>
-            <th>Location</th>
             <th>Technicians</th>
+            <th>Order</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -37,13 +48,15 @@ export function SurveyTable({ rows }: { rows: SurveyRow[] }) {
               <td>
                 <Link to={`/app/surveys/${row.id}`}>{row.reference}</Link>
               </td>
-              <td>{row.customer}</td>
-              <td>{row.order}</td>
-              <td>{row.visitDate}</td>
-              <td>{row.location}</td>
-              <td>{row.technicians}</td>
               <td>
-                <span className="maali-status">{statusLabel(row.status)}</span>
+                <span className="maali-cell-main">{row.customer}</span>
+                <span className="maali-cell-sub">{row.location}</span>
+              </td>
+              <td>{row.visitDate}</td>
+              <td>{row.technicians}</td>
+              <td className={row.order === "Manual visit" ? "maali-muted" : undefined}>{row.order}</td>
+              <td>
+                <StatusBadge status={row.status} />
               </td>
             </tr>
           ))}

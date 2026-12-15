@@ -44,15 +44,15 @@ export default function SurveyDetailPage() {
 
   return (
     <s-page heading={survey.reference}>
-      <s-section>
-        <p className="maali-actions">
-          <Link className="maali-button-secondary" to="/app/surveys">
-            All surveys
+      <div className="maali-stack">
+        <div>
+          <Link className="maali-button-plain" to="/app/surveys">
+            ← All surveys
           </Link>
-        </p>
+        </div>
         {notice ? <p className="maali-warning">{notice}</p> : null}
         <SurveyEditor survey={survey} result={result} technicians={technicians} />
-      </s-section>
+      </div>
     </s-page>
   );
 }

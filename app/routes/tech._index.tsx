@@ -1,8 +1,18 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { Form, Link, useLoaderData } from "react-router";
+import { EmptyState, StatusBadge, statusText } from "../components/ui";
 import prisma from "../db.server";
 import { requireTechnician } from "../services/auth/technician.server";
-import { formatVisitDate, isSurveyStatus, statusLabel } from "../services/survey/domain";
+import { formatVisitDate, isSurveyStatus } from "../services/survey/domain";
+
+const SURVEY_STATUSES = [
+  "DRAFT",
+  "IN_PROGRESS",
+  "AWAITING_ADMIN_REVIEW",
+  "CHANGES_REQUESTED",
+  "APPROVED",
+  "SUBMITTED",
+] as const;
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { staff } = await requireTechnician(request);
@@ -45,50 +55,74 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 export default function TechnicianSurveys() {
   const { surveys, q, status } = useLoaderData<typeof loader>();
+  const filtered = Boolean(q || status);
+  const needsAction = surveys.filter((s) => s.status === "CHANGES_REQUESTED").length;
   return (
-    <section>
-      <h1>My assigned visits</h1>
-      <Form method="get" className="maali-filters" key={`${q}-${status}`}>
-        <label>
-          Search
-          <input name="q" defaultValue={q} placeholder="Reference, customer, location, order" />
-        </label>
-        <label>
-          Status
-          <select name="status" defaultValue={status}>
-            <option value="">All</option>
-            {["DRAFT", "IN_PROGRESS", "AWAITING_ADMIN_REVIEW", "CHANGES_REQUESTED", "APPROVED", "SUBMITTED"].map(
-              (value) => (
-                <option key={value} value={value}>
-                  {statusLabel(value)}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
+    <>
+      <div className="maali-row">
+        <div>
+          <h1>My visits</h1>
+          <p className="maali-note">
+            {surveys.length} visit{surveys.length === 1 ? "" : "s"}
+            {filtered ? " match your search" : " assigned to you"}
+          </p>
+        </div>
+        {needsAction > 0 ? (
+          <Link to="/tech?status=CHANGES_REQUESTED" className="maali-badge" data-tone="red">
+            {needsAction} need{needsAction === 1 ? "s" : ""} changes
+          </Link>
+        ) : null}
+      </div>
+      <Form method="get" className="maali-tech-search" key={`${q}-${status}`}>
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          aria-label="Search visits"
+          placeholder="Search customer, location or reference"
+        />
+        <select name="status" defaultValue={status} aria-label="Status">
+          <option value="">All statuses</option>
+          {SURVEY_STATUSES.map((value) => (
+            <option key={value} value={value}>
+              {statusText(value)}
+            </option>
+          ))}
+        </select>
         <button type="submit" className="maali-button">
           Search
         </button>
-        <Link to="/tech" className="maali-button-secondary">
-          Clear
-        </Link>
+        {filtered ? (
+          <Link to="/tech" className="maali-button-plain">
+            Clear
+          </Link>
+        ) : null}
       </Form>
       {surveys.length === 0 ? (
-        <p className="maali-note">No visits match. New assignments from your admin appear here.</p>
+        <div className="maali-card">
+          <EmptyState title={filtered ? "No visits match" : "No visits assigned yet"}>
+            {filtered
+              ? "Try a different search or status."
+              : "When your admin assigns you a visit, it will appear here."}
+          </EmptyState>
+        </div>
       ) : (
-        <div className="maali-cards">
+        <div className="maali-tech-list">
           {surveys.map((survey) => (
             <Link key={survey.id} to={`/tech/surveys/${survey.id}`} className="maali-card maali-tech-visit">
-              <strong>{survey.reference}</strong>
-              <span>{survey.customer}</span>
-              <span className="maali-note">
-                {survey.visitDate} · {survey.location}
-              </span>
-              <span className="maali-status">{statusLabel(survey.status)}</span>
+              <div className="maali-tech-visit-date">
+                <span>{survey.visitDate}</span>
+              </div>
+              <div className="maali-tech-visit-body">
+                <strong>{survey.customer}</strong>
+                <span className="maali-note">{survey.location}</span>
+                <span className="maali-cell-sub">{survey.reference}</span>
+              </div>
+              <StatusBadge status={survey.status} />
             </Link>
           ))}
         </div>
       )}
-    </section>
+    </>
   );
 }

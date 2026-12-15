@@ -40,6 +40,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     customers: options.customers,
     technicians: options.technicians,
     values: filterValues(url.searchParams),
+    filtered: url.searchParams.size > 0,
   };
 };
 
@@ -48,20 +49,34 @@ export default function SurveysPage() {
 
   return (
     <s-page heading="All surveys">
-      <s-section>
-        <div className="maali-actions">
+      <div className="maali-stack">
+        <div className="maali-row">
+          <p className="maali-lead">
+            {data.rows.length} {data.rows.length === 1 ? "survey" : "surveys"}
+            {data.filtered ? " match your filters" : ""}
+          </p>
           <Link className="maali-button" to="/app/surveys/new">
             Create survey
           </Link>
         </div>
-        <SurveyFilters
-          action="/app/surveys"
-          customers={data.customers}
-          technicians={data.technicians}
-          values={data.values}
+        <section className="maali-card">
+          <SurveyFilters
+            action="/app/surveys"
+            customers={data.customers}
+            technicians={data.technicians}
+            values={data.values}
+          />
+        </section>
+        <SurveyTable
+          rows={data.rows}
+          emptyTitle={data.filtered ? "No surveys match these filters" : "No surveys yet"}
+          emptyAction={
+            <Link className="maali-button" to="/app/surveys/new">
+              Create survey
+            </Link>
+          }
         />
-        <SurveyTable rows={data.rows} />
-      </s-section>
+      </div>
     </s-page>
   );
 }

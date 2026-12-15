@@ -1,120 +1,416 @@
-.maali-page {
-  color: #17211b;
-  background: #ffffff;
+/* MAALI design system. Sits inside the Shopify admin, so surfaces, radii and
+   type sizes follow Polaris while the accent colour is the MAALI green. */
+
+:root {
+  --m-green-900: #173f27;
+  --m-green-800: #1d5a32;
+  --m-green-700: #245c37;
+  --m-green-600: #247342;
+  --m-green-500: #2f8a52;
+  --m-green-100: #e3f1e8;
+  --m-green-50: #f2f8f4;
+
+  --m-text: #1a1a1a;
+  --m-text-muted: #616161;
+  --m-text-subtle: #8a8a8a;
+  --m-border: #e3e3e3;
+  --m-border-strong: #cccccc;
+  --m-surface: #ffffff;
+  --m-surface-muted: #f7f7f7;
+  --m-surface-sunken: #f1f1f1;
+
+  --m-blue-bg: #eaf4ff;
+  --m-blue-fg: #00527c;
+  --m-amber-bg: #fff4d6;
+  --m-amber-fg: #7a4f01;
+  --m-red-bg: #fee9e8;
+  --m-red-fg: #8e1f0b;
+  --m-gray-bg: #ebebeb;
+  --m-gray-fg: #4a4a4a;
+
+  --m-radius-sm: 8px;
+  --m-radius: 12px;
+  --m-shadow: 0 1px 0 rgba(26, 26, 26, 0.07), 0 1px 3px rgba(26, 26, 26, 0.06);
+  --m-focus: 0 0 0 2px #ffffff, 0 0 0 4px rgba(36, 115, 66, 0.45);
 }
 
-.maali-lead,
-.maali-note {
-  color: #3d4f45;
-  line-height: 1.5;
+.maali-page {
+  color: var(--m-text);
+  font-size: 14px;
+  line-height: 1.45;
+  display: grid;
+  gap: 16px;
+  padding-bottom: 32px;
 }
+
+.maali-page *,
+.maali-tech * {
+  box-sizing: border-box;
+}
+
+/* ---------- Layout ---------- */
+
+.maali-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.maali-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.maali-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.maali-userbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--m-text-muted);
+}
+
+.maali-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--m-green-600);
+  color: #ffffff;
+  font-weight: 650;
+  font-size: 12px;
+}
+
+/* ---------- Typography ---------- */
+
+.maali-page h1,
+.maali-page h2,
+.maali-page h3,
+.maali-tech h1,
+.maali-tech h2,
+.maali-tech h3 {
+  margin: 0;
+  color: var(--m-text);
+  letter-spacing: -0.01em;
+}
+
+.maali-page h2,
+.maali-tech h2 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.maali-page h3,
+.maali-tech h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.maali-lead {
+  margin: 0;
+  color: var(--m-text-muted);
+  max-width: 72ch;
+}
+
+.maali-note {
+  margin: 0;
+  color: var(--m-text-muted);
+  font-size: 13px;
+}
+
+.maali-muted {
+  color: var(--m-text-subtle);
+}
+
+.maali-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--m-text-subtle);
+}
+
+/* ---------- Cards ---------- */
+
+.maali-card {
+  background: var(--m-surface);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-shadow);
+  border: 1px solid var(--m-border);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.maali-card > header,
+.maali-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.maali-card-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.maali-card-flush > header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--m-border);
+}
+
+/* A card inside a card becomes a quiet inset panel. */
+.maali-card .maali-card {
+  box-shadow: none;
+  background: var(--m-surface-muted);
+  border-color: var(--m-border);
+  border-radius: var(--m-radius-sm);
+  padding: 12px 14px;
+}
+
+.maali-card summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--m-green-700);
+  list-style: none;
+}
+
+.maali-card summary::before {
+  content: "+ ";
+}
+
+.maali-card details[open] > summary::before,
+details.maali-card[open] > summary::before {
+  content: "– ";
+}
+
+.maali-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.maali-section {
+  display: grid;
+  gap: 10px;
+}
+
+/* ---------- Stats ---------- */
 
 .maali-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
-  margin: 16px 0;
 }
 
 .maali-stat {
-  background: #ffffff;
-  border: 1px solid #d7e5db;
-  border-top: 3px solid #247342;
-  border-radius: 8px;
+  background: var(--m-surface);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-shadow);
   padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+}
+
+.maali-stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--tone, var(--m-green-600));
+}
+
+a.maali-stat:hover {
+  border-color: var(--m-border-strong);
 }
 
 .maali-stat span {
-  display: block;
   font-size: 13px;
-  color: #3d4f45;
+  color: var(--m-text-muted);
 }
 
 .maali-stat strong {
-  display: block;
-  margin-top: 6px;
-  font-size: 28px;
-  line-height: 1;
-  color: #245c37;
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--m-text);
+  font-variant-numeric: tabular-nums;
 }
 
-.maali-filters {
+.maali-stat small {
+  font-size: 12px;
+  color: var(--m-text-subtle);
+}
+
+.maali-stat[data-tone="blue"] { --tone: #2c6ecb; }
+.maali-stat[data-tone="amber"] { --tone: #d79a1a; }
+.maali-stat[data-tone="red"] { --tone: #d72c0d; }
+.maali-stat[data-tone="gray"] { --tone: #8a8a8a; }
+
+/* Pipeline bar on the dashboard */
+.maali-pipeline {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--m-surface-sunken);
+}
+
+.maali-pipeline span {
+  display: block;
+  height: 100%;
+}
+
+.maali-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  align-items: end;
-  margin: 8px 0 16px;
-}
-
-.maali-filters label,
-.maali-form label {
-  display: grid;
-  gap: 4px;
+  gap: 6px 16px;
   font-size: 13px;
-  font-weight: 650;
-  color: #245c37;
+  color: var(--m-text-muted);
 }
 
-.maali-filters input,
-.maali-filters select,
-.maali-form input,
-.maali-form select,
-.maali-form textarea {
-  font: inherit;
-  color: #17211b;
-  background: #ffffff;
-  border: 1px solid #c5d5cb;
-  border-radius: 6px;
-  padding: 8px 10px;
-}
-
-.maali-form {
-  display: grid;
-  gap: 12px;
-  max-width: 760px;
-}
-
-.maali-form .maali-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.maali-checks {
-  display: grid;
+.maali-legend span {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
 }
 
-.maali-checks label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-weight: 500;
-  color: #17211b;
+.maali-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
 }
 
+/* ---------- Badges ---------- */
+
+.maali-badge,
+.maali-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  background: var(--m-gray-bg);
+  color: var(--m-gray-fg);
+  text-transform: capitalize;
+}
+
+.maali-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.maali-badge[data-tone="blue"] { background: var(--m-blue-bg); color: var(--m-blue-fg); }
+.maali-badge[data-tone="amber"] { background: var(--m-amber-bg); color: var(--m-amber-fg); }
+.maali-badge[data-tone="red"] { background: var(--m-red-bg); color: var(--m-red-fg); }
+.maali-badge[data-tone="green"] { background: var(--m-green-100); color: var(--m-green-800); }
+.maali-badge[data-tone="success"] { background: var(--m-green-600); color: #ffffff; }
+
+/* ---------- Buttons ---------- */
+
 .maali-button,
-.maali-button-secondary {
+.maali-button-secondary,
+.maali-button-plain,
+.maali-button-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  padding: 10px 14px;
-  font-weight: 650;
+  gap: 6px;
+  min-height: 32px;
+  border-radius: var(--m-radius-sm);
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .maali-button {
-  background: #247342;
+  background: var(--m-green-600);
   color: #ffffff;
-  border: 0;
+  border: 1px solid var(--m-green-700);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 1px 0 rgba(0, 0, 0, 0.05);
+}
+
+.maali-button:hover {
+  background: var(--m-green-700);
 }
 
 .maali-button-secondary {
-  background: #ffffff;
-  color: #245c37;
-  border: 1px solid #247342;
+  background: var(--m-surface);
+  color: var(--m-text);
+  border: 1px solid var(--m-border-strong);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+}
+
+.maali-button-secondary:hover {
+  background: var(--m-surface-muted);
+}
+
+.maali-button-plain {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--m-green-700);
+  padding-inline: 6px;
+}
+
+.maali-button-plain:hover {
+  background: var(--m-green-50);
+}
+
+.maali-button-danger {
+  background: var(--m-surface);
+  color: var(--m-red-fg);
+  border: 1px solid #f0b8b0;
+}
+
+.maali-button-danger:hover {
+  background: var(--m-red-bg);
+}
+
+.maali-button:focus-visible,
+.maali-button-secondary:focus-visible,
+.maali-button-plain:focus-visible,
+.maali-button-danger:focus-visible {
+  outline: none;
+  box-shadow: var(--m-focus);
+}
+
+.maali-button:disabled,
+.maali-button-secondary:disabled,
+.maali-button-plain:disabled,
+.maali-button-danger:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .maali-actions {
@@ -122,98 +418,94 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  margin: 0;
 }
 
-.maali-error {
-  color: #8a2b2b;
-  background: #fdecec;
-  padding: 10px 12px;
-  border-radius: 6px;
+.maali-actions form {
+  margin: 0;
 }
 
-.maali-warning {
-  color: #6a4b12;
-  background: #fff6df;
-  padding: 10px 12px;
-  border-radius: 6px;
-}
+/* ---------- Forms ---------- */
 
-.maali-table-wrap {
-  overflow-x: auto;
-  background: #ffffff;
-  border: 1px solid #d7e5db;
-  border-radius: 8px;
-}
-
-.maali-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #ffffff;
-}
-
-.maali-table th {
-  text-align: left;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #245c37;
-  border-bottom: 1px solid #d7e5db;
-  padding: 10px 12px;
-  white-space: nowrap;
-}
-
-.maali-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid #eef3ef;
-  vertical-align: top;
-}
-
-.maali-table a {
-  color: #247342;
-  font-weight: 650;
-}
-
-.maali-status {
-  display: inline-block;
-  border-radius: 999px;
-  padding: 2px 8px;
-  background: #e7f3eb;
-  color: #245c37;
-  font-size: 13px;
-  text-transform: capitalize;
-}
-
-.maali-section {
-  margin-top: 22px;
-}
-
-.maali-section h2 {
-  margin: 0 0 8px;
-  color: #247342;
-  font-size: 18px;
-}
-
-.maali-dl {
+.maali-form {
   display: grid;
-  grid-template-columns: minmax(140px, 220px) 1fr;
-  gap: 8px 16px;
+  gap: 12px;
   margin: 0;
 }
 
-.maali-dl dt {
-  color: #245c37;
-  font-weight: 650;
+.maali-filters label,
+.maali-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--m-text);
 }
 
-.maali-dl dd {
-  margin: 0;
+.maali-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.maali-page select,
+.maali-page textarea,
+.maali-tech input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.maali-tech select,
+.maali-tech textarea {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--m-text);
+  background: var(--m-surface);
+  border: 1px solid #8a8a8a66;
+  border-radius: var(--m-radius-sm);
+  padding: 7px 10px;
+  min-height: 34px;
+  width: 100%;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
-.maali-success {
-  color: #1d5a32;
-  background: #e7f3eb;
-  padding: 10px 12px;
-  border-radius: 6px;
+.maali-page textarea,
+.maali-tech textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.maali-page input:focus,
+.maali-page select:focus,
+.maali-page textarea:focus,
+.maali-tech input:focus,
+.maali-tech select:focus,
+.maali-tech textarea:focus {
+  outline: none;
+  border-color: var(--m-green-600);
+  box-shadow: 0 0 0 3px rgba(36, 115, 66, 0.18);
+}
+
+.maali-page input[type="checkbox"],
+.maali-tech input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--m-green-600);
+}
+
+.maali-page fieldset:disabled input,
+.maali-page fieldset:disabled select,
+.maali-page fieldset:disabled textarea,
+.maali-tech fieldset:disabled input,
+.maali-tech fieldset:disabled select,
+.maali-tech fieldset:disabled textarea {
+  background: var(--m-surface-muted);
+  color: var(--m-text-muted);
+}
+
+.maali-form .maali-split,
+.maali-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.maali-split-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .maali-fieldset {
@@ -225,38 +517,454 @@
   min-width: 0;
 }
 
-.maali-section h3 {
-  margin: 12px 0 6px;
-  color: #245c37;
+.maali-fieldset legend {
+  font-size: 13px;
+  font-weight: 550;
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.maali-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.maali-checks legend {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 550;
+  margin-bottom: 6px;
+}
+
+.maali-checks label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 500;
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius-sm);
+  padding: 6px 10px;
+  background: var(--m-surface);
+  cursor: pointer;
+}
+
+.maali-checks label:has(input:checked) {
+  border-color: var(--m-green-600);
+  background: var(--m-green-50);
+}
+
+.maali-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Filter bar */
+.maali-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin: 0;
+}
+
+.maali-filters .maali-filter-search {
+  grid-column: span 2;
+}
+
+.maali-filters .maali-actions {
+  justify-content: flex-start;
+}
+
+.maali-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  margin: 0;
+}
+
+.maali-inline-form label {
+  flex: 1 1 200px;
+}
+
+/* ---------- Banners ---------- */
+
+.maali-error,
+.maali-warning,
+.maali-success,
+.maali-info {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--m-radius-sm);
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+
+.maali-error { color: var(--m-red-fg); background: var(--m-red-bg); border-color: #f6c7c0; }
+.maali-warning { color: var(--m-amber-fg); background: var(--m-amber-bg); border-color: #f2dc9c; }
+.maali-success { color: var(--m-green-800); background: var(--m-green-100); border-color: #bfdcc9; }
+.maali-info { color: var(--m-blue-fg); background: var(--m-blue-bg); border-color: #bfdaf2; }
+
+.maali-warning ul,
+.maali-warning li {
+  margin: 0;
+}
+
+ul.maali-warning {
+  padding-left: 30px;
+}
+
+/* ---------- Tables ---------- */
+
+.maali-table-wrap {
+  overflow-x: auto;
+  background: var(--m-surface);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-shadow);
+}
+
+.maali-card .maali-table-wrap,
+.maali-card-flush .maali-table-wrap {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.maali-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.maali-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--m-text-muted);
+  background: var(--m-surface-muted);
+  border-bottom: 1px solid var(--m-border);
+  padding: 9px 14px;
+  white-space: nowrap;
+}
+
+.maali-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+
+.maali-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.maali-table tbody tr:hover td {
+  background: #fafafa;
+}
+
+.maali-table a {
+  color: var(--m-green-700);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.maali-table a:hover {
+  text-decoration: underline;
+}
+
+.maali-cell-main {
+  display: block;
+  font-weight: 550;
+}
+
+.maali-cell-sub {
+  display: block;
+  color: var(--m-text-subtle);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* ---------- Empty states ---------- */
+
+.maali-empty {
+  text-align: center;
+  padding: 32px 16px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  color: var(--m-text-muted);
+}
+
+.maali-empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--m-green-50);
+  color: var(--m-green-600);
+  font-size: 20px;
+}
+
+.maali-empty strong {
+  color: var(--m-text);
   font-size: 15px;
 }
 
-.maali-cards {
+/* ---------- Definition lists ---------- */
+
+.maali-dl {
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px 20px;
+  margin: 0;
 }
 
-.maali-card {
-  border: 1px solid #d7e5db;
+.maali-dl > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.maali-dl dt {
+  font-size: 12px;
+  color: var(--m-text-subtle);
+  font-weight: 500;
+}
+
+.maali-dl dd {
+  margin: 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Activity feed ---------- */
+
+.maali-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.maali-feed li {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  position: relative;
+}
+
+.maali-feed li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--m-green-500);
+  margin-top: 5px;
+}
+
+.maali-feed li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 18px;
+  bottom: -6px;
+  width: 1px;
+  background: var(--m-border);
+}
+
+.maali-feed p {
+  margin: 0;
+}
+
+.maali-feed time {
+  font-size: 12px;
+  color: var(--m-text-subtle);
+}
+
+/* ---------- Survey editor ---------- */
+
+.maali-editor {
+  display: grid;
+  gap: 16px;
+}
+
+.maali-summary {
+  display: grid;
+  gap: 14px;
+}
+
+.maali-summary-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.maali-summary-title h2 {
+  font-size: 18px;
+}
+
+.maali-stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  counter-reset: step;
+}
+
+.maali-stepper li {
+  counter-increment: step;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--m-text-subtle);
+  font-weight: 550;
+}
+
+.maali-stepper li::before {
+  content: "";
+  height: 4px;
+  border-radius: 999px;
+  background: var(--m-surface-sunken);
+}
+
+.maali-stepper li[data-state="done"] {
+  color: var(--m-green-700);
+}
+
+.maali-stepper li[data-state="done"]::before {
+  background: var(--m-green-500);
+}
+
+.maali-stepper li[data-state="current"] {
+  color: var(--m-text);
+}
+
+.maali-stepper li[data-state="current"]::before {
+  background: linear-gradient(90deg, var(--m-green-500) 50%, var(--m-green-100) 50%);
+}
+
+.maali-stepper li[data-state="attention"] {
+  color: var(--m-red-fg);
+}
+
+.maali-stepper li[data-state="attention"]::before {
+  background: #e7826f;
+}
+
+.maali-section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-shadow);
+}
+
+.maali-section-nav a {
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: var(--m-radius-sm);
+  color: var(--m-text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.maali-section-nav a:hover {
+  background: var(--m-surface-muted);
+  color: var(--m-text);
+}
+
+.maali-editor-section {
+  scroll-margin-top: 64px;
+}
+
+.maali-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.maali-section-heading p {
+  margin: 2px 0 0;
+}
+
+.maali-letter {
+  flex: none;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
-  padding: 12px 14px;
-  background: #ffffff;
+  display: grid;
+  place-items: center;
+  background: var(--m-green-600);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.maali-checklist {
   display: grid;
   gap: 10px;
 }
 
-.maali-card summary {
-  cursor: pointer;
-  font-weight: 650;
-  color: #247342;
+.maali-check-item {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(170px, 220px);
+  gap: 10px 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius-sm);
+  background: var(--m-surface);
+}
+
+.maali-check-item[data-status="COMPLETED"] {
+  border-left: 3px solid var(--m-green-500);
+}
+
+.maali-check-item[data-status="NOT_COMPLETED"] {
+  border-left: 3px solid #e7826f;
+}
+
+.maali-check-item[data-status="NOT_APPLICABLE"] {
+  border-left: 3px solid #b5b5b5;
+}
+
+.maali-check-item .maali-split {
+  grid-column: 1 / -1;
+}
+
+.maali-check-meta {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--m-text-subtle);
 }
 
 .maali-reorder {
   list-style: none;
   padding: 0;
-  margin: 0 0 12px;
+  margin: 0;
   display: grid;
-  gap: 6px;
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius-sm);
+  overflow: hidden;
 }
 
 .maali-reorder li {
@@ -264,27 +972,120 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  padding: 8px 10px;
+  background: var(--m-surface);
 }
 
-.maali-reorder li > span {
-  flex: 1 1 160px;
+.maali-reorder li + li {
+  border-top: 1px solid #f0f0f0;
+}
+
+.maali-reorder li > span:first-child,
+.maali-reorder li > form:first-child {
+  flex: 1 1 200px;
 }
 
 .maali-reorder form {
   display: flex;
   gap: 6px;
+  margin: 0;
+}
+
+.maali-reorder form input {
+  flex: 1;
+}
+
+.maali-reorder li > .maali-reorder-index {
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--m-text-subtle);
+  background: var(--m-surface-muted);
+}
+
+.maali-reorder li[data-inactive] {
+  background: var(--m-surface-muted);
+}
+
+.maali-reorder li[data-inactive] input {
+  color: var(--m-text-subtle);
+  text-decoration: line-through;
+}
+
+.maali-card-body {
+  padding: 16px;
+}
+
+.maali-settings-group {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+  gap: 24px;
+}
+
+.maali-settings-group h2 {
+  margin: 0 0 4px;
+}
+
+.maali-swatch {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: var(--m-radius-sm);
+  border: 1px solid var(--m-border);
+}
+
+.maali-integrations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.maali-integrations li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.maali-integrations code {
+  font-size: 12px;
+  color: var(--m-text);
+}
+
+@media (max-width: 900px) {
+  .maali-settings-group {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.maali-photo-group {
+  display: grid;
+  gap: 8px;
 }
 
 .maali-photo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 12px;
 }
 
 .maali-photo {
   margin: 0;
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius-sm);
+  background: var(--m-surface);
 }
 
 .maali-photo img {
@@ -292,7 +1093,28 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid #d7e5db;
+  display: block;
+  background: var(--m-surface-sunken);
+}
+
+.maali-photo figcaption {
+  font-size: 13px;
+  color: var(--m-text-muted);
+}
+
+.maali-photo .maali-form {
+  gap: 6px;
+}
+
+.maali-upload {
+  border: 1.5px dashed #b7cfbf;
+  background: var(--m-green-50) !important;
+}
+
+.maali-signatures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
 }
 
 .maali-signature-pad {
@@ -302,38 +1124,69 @@
 
 .maali-signature-pad canvas {
   width: 100%;
-  height: 160px;
-  border: 1px dashed #247342;
-  border-radius: 6px;
-  background: #fbfdfb;
+  height: 150px;
+  border: 1px dashed #9db8a6;
+  border-radius: var(--m-radius-sm);
+  background: #ffffff;
   touch-action: none;
+  cursor: crosshair;
+}
+
+.maali-signature-pad button {
+  justify-self: start;
 }
 
 .maali-signature {
-  max-width: 280px;
-  max-height: 120px;
-  border-bottom: 1px solid #17211b;
+  max-width: 100%;
+  max-height: 110px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--m-text);
+  padding: 4px;
 }
 
 .maali-pending {
-  display: inline-block;
-  color: #6a4b12;
-  background: #fff6df;
-  border: 1px dashed #c99a2e;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: var(--m-amber-fg);
+  background: var(--m-amber-bg);
+  border: 1px dashed #d9a94a;
+  border-radius: var(--m-radius-sm);
   padding: 6px 10px;
-  font-weight: 650;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 0;
 }
 
-.maali-button:disabled,
-.maali-button-secondary:disabled {
-  opacity: 0.55;
-  cursor: default;
+.maali-versions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
 }
+
+.maali-versions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--m-border);
+  border-radius: var(--m-radius-sm);
+  background: var(--m-surface);
+  font-size: 13px;
+}
+
+/* ---------- Technician portal ---------- */
 
 .maali-tech {
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   min-height: 100vh;
+  background: var(--m-surface-sunken);
+  color: var(--m-text);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .maali-tech-header {
@@ -342,57 +1195,215 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 3px solid #247342;
+  padding: 10px 16px;
   position: sticky;
   top: 0;
-  background: #ffffff;
   z-index: 10;
+  background: var(--m-green-800);
+  color: #ffffff;
+}
+
+.maali-tech-header .maali-note {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.maali-tech-header .maali-button-secondary {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: none;
 }
 
 .maali-tech-brand {
-  color: #245c37;
+  color: #ffffff;
   font-weight: 750;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.maali-tech-brand::before {
+  content: "M";
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--m-green-800);
+  font-weight: 800;
 }
 
 .maali-tech-main {
-  max-width: 860px;
+  max-width: 880px;
   margin: 0 auto;
   padding: 16px;
+  display: grid;
+  gap: 16px;
 }
 
 .maali-tech-main h1 {
-  color: #247342;
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .maali-tech-login {
   max-width: 420px;
-  margin: 40px auto;
+  width: 100%;
+  margin: 48px auto;
+  padding: 24px;
+}
+
+.maali-tech-login-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--m-green-800);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.maali-tech-login {
+  display: grid;
+  gap: 12px;
+}
+
+.maali-button-block {
+  width: 100%;
+  justify-content: center;
+}
+
+.maali-tech-brand-sub {
+  font-weight: 500;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.maali-tech-header .maali-avatar {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.maali-tech-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.maali-tech-search input[type="search"] {
+  flex: 1 1 240px;
+}
+
+.maali-tech-search select {
+  flex: 0 1 180px;
+}
+
+.maali-tech-list {
+  display: grid;
+  gap: 10px;
 }
 
 .maali-tech-visit {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
   text-decoration: none;
   color: inherit;
+  padding: 14px 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.maali-tech-visit .maali-status {
-  justify-self: start;
+.maali-tech-visit:hover,
+.maali-tech-visit:focus-visible {
+  border-color: var(--m-green-500, #5fb07e);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.maali-tech-visit-date {
+  min-width: 64px;
+  padding: 8px 10px;
+  border-radius: var(--m-radius-sm);
+  background: var(--m-surface-muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+  color: var(--m-green-800);
+}
+
+.maali-tech-visit-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.maali-tech-visit-body .maali-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .maali-tech-visit {
+    grid-template-columns: 1fr auto;
+  }
+
+  .maali-tech-visit-date {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-width: 0;
+    padding: 2px 8px;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .maali-columns {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 720px) {
   .maali-form .maali-split,
-  .maali-dl {
+  .maali-split,
+  .maali-split-3,
+  .maali-check-item {
     grid-template-columns: 1fr;
   }
 
-  .maali-button,
-  .maali-button-secondary {
-    padding: 12px 16px;
+  .maali-filters .maali-filter-search {
+    grid-column: auto;
+  }
+
+  .maali-stepper {
+    grid-template-columns: repeat(5, minmax(56px, 1fr));
+    overflow-x: auto;
   }
 
   .maali-stat strong {
-    font-size: 24px;
+    font-size: 22px;
+  }
+
+  .maali-button,
+  .maali-button-secondary,
+  .maali-button-danger {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+
+  .maali-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .maali-page select,
+  .maali-tech input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .maali-tech select {
+    min-height: 42px;
+    font-size: 16px;
   }
 }

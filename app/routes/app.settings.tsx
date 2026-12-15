@@ -1,5 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import type { ReactNode } from "react";
 import { Form, useActionData, useLoaderData } from "react-router";
+import { Badge, Banner } from "../components/ui";
 import prisma from "../db.server";
 import { requireAdmin } from "../services/auth/admin-context.server";
 import {
@@ -69,96 +71,122 @@ function YesNo({ name, value, yes, no }: { name: string; value: boolean; yes: st
   );
 }
 
+function SettingsGroup({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  return (
+    <section className="maali-card maali-settings-group">
+      <div>
+        <h2>{title}</h2>
+        <p className="maali-note">{description}</p>
+      </div>
+      <div className="maali-form">{children}</div>
+    </section>
+  );
+}
+
 export default function SettingsPage() {
   const settings = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
 
   return (
     <s-page heading="Settings">
-      <s-section>
-        <p className="maali-lead">
-          These values are stored for this shop. Integrations listed at the bottom
-          stay disconnected until their credentials are configured on the server.
-        </p>
-        {result && "error" in result && result.error ? (
-          <p className="maali-error">{result.error}</p>
-        ) : null}
-        {result && "saved" in result && result.saved ? (
-          <p className="maali-success">Settings saved.</p>
-        ) : null}
-        <Form className="maali-form" method="post">
-          <h2>Company and report</h2>
-          <label>
-            Company name
-            <input name="companyName" defaultValue={settings.companyName} required />
-          </label>
-          <label>
-            Company address
-            <textarea name="companyAddress" rows={3} defaultValue={settings.companyAddress} />
-          </label>
-          <label>
-            Report footer
-            <input name="reportFooter" defaultValue={settings.reportFooter} />
-          </label>
-          <div className="maali-split">
+      <div className="maali-stack">
+        {result && "error" in result && result.error ? <Banner tone="error">{result.error}</Banner> : null}
+        {result && "saved" in result && result.saved ? <Banner tone="success">Settings saved.</Banner> : null}
+        <Form className="maali-stack" method="post">
+          <SettingsGroup title="Company and report" description="Shown on every customer report and PDF.">
+            <div className="maali-split">
+              <label>
+                Company name
+                <input name="companyName" defaultValue={settings.companyName} required />
+              </label>
+              <label>
+                Report footer
+                <input name="reportFooter" defaultValue={settings.reportFooter} />
+              </label>
+            </div>
             <label>
-              Brand color
-              <input name="brandColor" defaultValue={settings.brandColor} />
+              Company address
+              <textarea name="companyAddress" rows={3} defaultValue={settings.companyAddress} />
             </label>
+            <div className="maali-split">
+              <label>
+                Brand colour
+                <span className="maali-inline-form">
+                  <span
+                    className="maali-swatch"
+                    style={{ background: /^#[0-9a-f]{3,8}$/i.test(settings.brandColor) ? settings.brandColor : "transparent" }}
+                    aria-hidden="true"
+                  />
+                  <input name="brandColor" defaultValue={settings.brandColor} style={{ flex: 1 }} />
+                </span>
+              </label>
+              <label>
+                PDF paper size
+                <select name="pdfPaperSize" defaultValue={settings.pdfPaperSize}>
+                  <option value="A4">A4</option>
+                  <option value="Letter">Letter</option>
+                </select>
+              </label>
+            </div>
+          </SettingsGroup>
+
+          <SettingsGroup title="WhatsApp" description="Use the exact name and language of a template approved in Meta.">
+            <div className="maali-split">
+              <label>
+                Approved message template name
+                <input name="whatsappTemplateName" defaultValue={settings.whatsappTemplateName} />
+              </label>
+              <label>
+                Template language code
+                <input name="whatsappTemplateLanguage" defaultValue={settings.whatsappTemplateLanguage} placeholder="en" />
+              </label>
+            </div>
+          </SettingsGroup>
+
+          <SettingsGroup title="Technician permissions" description="What technicians may do in the mobile portal.">
+            <div className="maali-split">
+              <label>
+                Upload photographs
+                <YesNo name="technicianCanUploadPhotos" value={settings.technicianCanUploadPhotos} yes="Allowed" no="Admins only" />
+              </label>
+              <label>
+                Add and edit plant observations
+                <YesNo name="technicianCanEditObservations" value={settings.technicianCanEditObservations} yes="Allowed" no="Admins only" />
+              </label>
+            </div>
+          </SettingsGroup>
+
+          <SettingsGroup title="Customer portal" description="Published reports in Shopify customer accounts.">
             <label>
-              PDF paper size
-              <select name="pdfPaperSize" defaultValue={settings.pdfPaperSize}>
-                <option value="A4">A4</option>
-                <option value="Letter">Letter</option>
-              </select>
+              My Service Reports
+              <YesNo name="customerPortalEnabled" value={settings.customerPortalEnabled} yes="Enabled" no="Disabled" />
             </label>
+          </SettingsGroup>
+
+          <div className="maali-form-footer">
+            <button className="maali-button" type="submit">
+              Save settings
+            </button>
           </div>
-          <h2>WhatsApp</h2>
-          <div className="maali-split">
-            <label>
-              Approved message template name
-              <input name="whatsappTemplateName" defaultValue={settings.whatsappTemplateName} />
-            </label>
-            <label>
-              Template language code
-              <input name="whatsappTemplateLanguage" defaultValue={settings.whatsappTemplateLanguage} />
-            </label>
-          </div>
-          <h2>Technician permissions</h2>
-          <div className="maali-split">
-            <label>
-              Upload photographs
-              <YesNo name="technicianCanUploadPhotos" value={settings.technicianCanUploadPhotos} yes="Allowed" no="Admins only" />
-            </label>
-            <label>
-              Add and edit plant observations
-              <YesNo name="technicianCanEditObservations" value={settings.technicianCanEditObservations} yes="Allowed" no="Admins only" />
-            </label>
-          </div>
-          <h2>Customer portal</h2>
-          <label>
-            My Service Reports in customer accounts
-            <YesNo name="customerPortalEnabled" value={settings.customerPortalEnabled} yes="Enabled" no="Disabled" />
-          </label>
-          <button className="maali-button" type="submit">
-            Save settings
-          </button>
         </Form>
-        <div className="maali-section">
-          <h2>External configuration</h2>
-          <p className="maali-note">
-            This list only shows whether a variable is present. Secret values
-            are not displayed.
-          </p>
-          <ul>
+
+        <section className="maali-card maali-card-flush">
+          <header>
+            <div>
+              <h2>Server integrations</h2>
+              <p className="maali-note">Shows only whether each variable is present. Secrets are never displayed.</p>
+            </div>
+          </header>
+          <ul className="maali-integrations">
             {settings.integrations.map((item) => (
               <li key={item.name}>
-                {item.name}: {item.configured ? "set" : "missing"}
+                <code>{item.name}</code>
+                <Badge tone={item.configured ? "green" : "gray"}>{item.configured ? "Configured" : "Missing"}</Badge>
               </li>
             ))}
           </ul>
-        </div>
-      </s-section>
+        </section>
+      </div>
     </s-page>
   );
 }

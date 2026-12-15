@@ -21,10 +21,14 @@ export default function TechnicianLayout() {
     <div className="maali-page maali-tech">
       <header className="maali-tech-header">
         <Link to="/tech" className="maali-tech-brand">
-          {company} technician portal
+          {company}
+          <span className="maali-tech-brand-sub">Technician</span>
         </Link>
         {name ? (
           <Form method="post" action="/tech/logout" className="maali-actions">
+            <span className="maali-avatar" aria-hidden="true">
+              {name.trim().charAt(0).toUpperCase()}
+            </span>
             <span className="maali-note">{name}</span>
             <button type="submit" className="maali-button-secondary">
               Sign out
